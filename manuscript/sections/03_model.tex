@@ -1,40 +1,49 @@
 \FloatBarrier
+
 \section{Problem Setting and Formulation}
 \label{sec:model}
 
-This section defines the directed station network and its scheduled traversal events and formulates the DWC facility location problem as a two-stage stochastic program.
+Consider an electric bus network with a set of stations $\mathcal S$ and a set of directed links $\mathcal L$.
+Each link connects two consecutive stations on a bus's path, including links used when traveling between scheduled trips.
+The transit agency can install DWC on candidate links $\mathcal L^{\mathrm D}\subseteq\mathcal L$.
+Existing plug-in chargers are available at stations in $\mathcal C\subseteq\mathcal S$, with a given number of plugs at each station.
 
-\subsection{Problem description}
-\label{subsec:network-scenarios}
-Consider an electric bus system with a set of stations $\mathcal S$ and a set of directed links $\mathcal L$.
-A link connects consecutive stations along a bus duty, including links traversed between consecutive trips.
-Existing plug-in chargers are available at stations in $\mathcal C\subseteq\mathcal S$.
-These chargers have given capacities and are shared by buses in the system.
-DWC facilities may be installed on candidate links in $\mathcal L^{\mathrm D}\subseteq\mathcal L$.
+We describe daily operations in terms of \emph{vehicle duties}.
+A duty is the ordered sequence of trips assigned to one bus on a route, including any travel between consecutive trips.
+The timetable specifies when each trip operates, and the duty specifies which trips the same bus serves in succession.
+This distinction matters for charging because the energy remaining after one trip is carried into the next, subject to any charging the bus can obtain in between.
+The ordered trips and station visits of a duty therefore determine where and when the bus consumes energy and can recharge.
+This is the basis of our duty-based formulation.
+For each service plan, we take the vehicle duties as given and schedule charging along them.
 
-The system operates a set of routes $\mathcal R$.
-For a given service plan, each bus duty consists of an ordered sequence of trips assigned to one bus and any travel between consecutive trips.
-A bus departs from the depot with its battery at the upper state-of-charge limit and then operates its assigned trips in sequence.
-As illustrated in Figure~\ref{fig:daily-duty-operation}, during its duty the bus may use plug-in charging at stations and receive energy from DWC while traversing equipped links.
-After completing its last trip, the bus returns to the depot and is recharged overnight to the upper state-of-charge limit before the next operating day.
-Depot charging capacity is sufficient to recharge all buses overnight.
+Figure~\ref{fig:daily-duty-operation} illustrates a duty over an operating day.
+The bus leaves the depot at its upper state-of-charge limit.
+It can receive energy while traversing a link equipped with DWC and can use a plug during an eligible terminal layover.
+Each installation serves the traversals of its physical link, which may occur in multiple duties and on different routes.
+At a terminal, buses whose charging windows overlap compete for the same plugs.
+The number of buses charging there at any time cannot exceed the number of available plugs.
+After its last trip, the bus returns to the depot, where overnight charging restores its battery to the upper state-of-charge limit.
+We assume sufficient depot charging capacity for overnight replenishment.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/duty_chain.pdf}
-    \caption{Illustration of a bus duty, its charging opportunities, and a plug-in station shared with other buses.}
+    \caption{A vehicle duty with in-motion and plug-in charging opportunities.}
     \label{fig:daily-duty-operation}
 \end{figure}
 
 We consider alternative service plans for a single planning period.
-As shown in Figure~\ref{fig:two-stage-decisions}, the planner first selects the links on which DWC facilities are installed, before the service plan is known.
-For each possible service plan, the planner then chooses a matching route-level battery configuration and representative-day charging plan under the same facility layout.
-The service plan and battery configuration remain fixed throughout the planning period.
+Each scenario specifies a timetable and a set of vehicle duties for each route.
+Changes in the duties can alter the energy a bus must carry between charging opportunities, while changes in the timetable can alter which routes compete for plugs at the same terminal.
+As shown in Figure~\ref{fig:two-stage-decisions}, the agency first selects the links to equip before the service plan is known.
+Once the service plan is established, it selects one battery size for all buses on each route and schedules charging for a representative operating day.
+The service plan and the selected battery sizes remain fixed throughout the planning period.
+The agency seeks a common DWC layout that can support every modeled service plan and minimizes installation cost plus expected battery and charging costs.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/two_stage_decisions.pdf}
-    \caption{Two-stage decisions under alternative service-plan scenarios.}
+    \caption{Timing of infrastructure, battery sizing, and charging decisions under alternative service plans.}
     \label{fig:two-stage-decisions}
 \end{figure}
 
@@ -45,7 +54,7 @@ The service plan and battery configuration remain fixed throughout the planning 
 \label{subsubsec:first-stage}
 
 The possible service plans are represented by scenarios $\omega\in\Omega$, each with probability $p_\omega>0$, where $\sum_{\omega\in\Omega}p_\omega=1$.
-All costs are expressed on a representative-day basis, and the notation is summarized in \ref{app:model-details}.
+All costs are expressed on a representative-day basis, and the notation is summarized in Appendix~\ref{app:model-details}.
 $C_\omega(u_\omega)$ represents the second-stage cost for scenario $\omega$.
 The binary variable $w_l$ indicates whether DWC is installed on candidate link $l$, and $u_\omega$ represents the battery and charging decisions for scenario $\omega$.
 The model minimizes the DWC facility cost and the expected battery and charging costs:
@@ -116,7 +125,8 @@ As shown in Figure~\ref{fig:link-event-mapping}, the same physical link may be t
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{figures/physical_service_mapping.pdf}
-    \caption{Mapping from service-network traversal events to a physical link. The three rows represent distinct traversals; dashed lines associate visit events with their physical stations.}
+    \caption{Mapping from service-network traversal events to a physical link.
+    The three rows represent distinct traversals; dashed lines associate visit events with their physical stations.}
     \label{fig:link-event-mapping}
 \end{figure}
 \FloatBarrier

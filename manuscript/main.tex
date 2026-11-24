@@ -1,79 +1,89 @@
-\documentclass[final,3p,12pt,onecolumn,times,authoryear]{elsarticle}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%%	Author Submission Template for INFORMS Journal on Computing (IJOC)
+%%	INFORMS, <informs@informs.org>
+%%	Ver. 1.00, June 2024
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Use dblanonrev for Double Anonymous Review submission
+% Use sglanonrev for Single Anonymous Review submission
+% For example, submission to Operations Research, OPRE will have
+%\documentclass[opre,dblanonrev]{informs4}
+%
+%\documentclass[ijoc,sglanonrev]{informs4}
+\documentclass[ijoc,dblanonrev]{informs4}
+\usepackage{eqndefns-left} % For checking the display equation width and equation environment definitions %
+\RequirePackage{tgtermes}
+\RequirePackage{newtxtext}
+\RequirePackage{newtxmath}
+\RequirePackage{bm}
 
-% IJOC submission layout; reset the page dimensions imposed by elsarticle's 3p mode.
-\usepackage{geometry}
-\geometry{reset,margin=1in}
-\usepackage{setspace}
-\onehalfspacing
+%\OneAndAHalfSpacedXI
+\OneAndAHalfSpacedXII % Current default line spacing
+%%\DoubleSpacedXI
+%%\DoubleSpacedXII
 
-% Keep the abstract, keywords, body, and references at the submission spacing.
-\AddToHook{env/abstract/begin}{\normalsize\onehalfspacing}
-\AddToHook{env/keyword/begin}{\normalsize\onehalfspacing}
-\AddToHook{env/frontmatter/after}{\normalsize\onehalfspacing}
-\renewcommand{\bibfont}{\normalsize\onehalfspacing}
-
-\usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{booktabs}
-\usepackage{array}
-\usepackage{graphicx}
 \usepackage{placeins}
-\usepackage{algorithm2e}
-\usepackage{hyperref}
 
-\newtheorem{assumption}{Assumption}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
-\newtheorem{corollary}{Corollary}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
-\renewcommand{\floatpagefraction}{0.80}
+% INFORMS author-year citations. The IJOC submission guidelines specify
+% 12-point type and one-and-a-half spacing for the reference list.
+\usepackage{natbib}
+\bibpunct[, ]{(}{)}{,}{a}{}{,}
+\def\bibfont{\normalsize}
+\def\bibsep{\smallskipamount}
+\def\bibhang{24pt}
+\def\newblock{\ }
+\def\BIBand{and}
 
-\journal{Transportation Science}
+\usepackage[hidelinks]{hyperref}
+
+\EquationsNumberedThrough
+\TheoremsNumberedThrough
+\ECRepeatTheorems
+\MANUSCRIPTNO{}
 
 \begin{document}
 
-\begin{frontmatter}
+\RUNTITLE{Two-Phase Integer L-Shaped Method for Wireless Charging Planning}
+\TITLE{Planning Dynamic Wireless Charging for Electric Buses under Uncertain Service Plans: A Two-Phase Integer L-Shaped Method}
 
-\title{A Two-Phase Integer L-Shaped Method for Stochastic Electric-Bus Wireless Charging Infrastructure Planning}
 
-\author[inst1]{Author Name}
-\address[inst1]{Affiliation}
+\ABSTRACT{%
+Dynamic wireless charging allows electric buses to replenish energy in motion, but transit agencies must decide which road segments to equip before future service plans are known.
+We formulate this problem as a two-stage stochastic program that minimizes installation costs and expected battery and charging costs.
+The first stage selects a common infrastructure layout.
+For each service scenario, the second stage selects battery capacities by route and schedules charging along prescribed vehicle duties.
+This duty-based formulation tracks battery charge across successive trips and accounts for competition among routes for shared terminal chargers.
+Even with prescribed duties, shared charger capacity makes each scenario subproblem a coupled mixed-integer program.
+We develop a repair-enhanced two-phase integer L-shaped method that exploits this structure.
+With the layout and battery capacities fixed, relaxing shared charger capacity separates the routes and allows binary charger-occupancy variables to be eliminated.
+The first phase uses the resulting linear programs to generate bounds and cuts.
+The second phase restores the capacity and occupancy constraints and uses repair to strengthen feasibility cuts.
+On instances derived from 28 Singapore bus routes, the proposed method is the only one of five tested to reach a 1\% optimality gap on all nine main instances within two hours.
+In a matched comparison with plug-in charging alone, allowing wireless charging in motion reduces mean battery capacity by about 23\% and shifts part of the charging from overnight to daytime.
+}
 
-\begin{abstract}
-Dynamic wireless charging (DWC) can reduce electric-bus battery requirements by supplying energy in transit.
-DWC facilities are long-lived and must be located before future service plans are known.
-This study examines how to coordinate DWC facility locations with scenario-dependent route-level battery configurations and representative-day charging schedules.
-We formulate the problem as a two-stage stochastic program that minimizes facility, battery, and charging costs.
-Directly applying the integer L-shaped method can produce a weak master approximation and require repeated solutions of large mixed-integer scenario problems whose routes share plug-in capacity.
-To solve the problem, we develop a repair-enhanced two-phase integer L-shaped method (R-TPILS).
-An equivalent reformulation lifts battery choices into the master and yields energy-budget valid inequalities.
-Phase 1 relaxes the shared-capacity coupling and generates lower bounds and cuts from independent route-level linear programs.
-In Phase 2, feasibility monotonicity and repair are used to recover feasible solutions and improve lower bounds.
-Computational experiments on the Tower Transit bus network in Singapore compare R-TPILS with four other methods.
-Within the time limit, only R-TPILS meets the 1\% gap target on all nine main instances.
-Component analyses show that the inequalities screen infeasible configurations early and that Phase 1 rapidly establishes tight lower bounds.
-On difficult instances, repair recovers verified feasible solutions and produces stronger monotone cuts, although its net benefit varies across instances.
-In the planning comparison, allowing DWC reduces mean battery capacity by about 23\% and shifts energy supply from overnight to daytime charging.
-\end{abstract}
 
-\begin{keyword}
-wireless charging facility location \sep electric buses \sep two-stage stochastic optimization \sep integer L-shaped method
-\end{keyword}
+\KEYWORDS{wireless charging facility location, electric buses, two-stage stochastic optimization, integer L-shaped method}
 
-\end{frontmatter}
+\maketitle
 
 \input{sections/01_introduction}
-\input{sections/02_literature}
 \input{sections/03_model}
 \input{sections/04_method}
 \input{sections/05_experiments}
 \input{sections/06_conclusion}
 
-\appendix
-\input{appendices/appendix_model_details}
-
 \FloatBarrier
-\bibliographystyle{elsarticle-harv}
+\begin{APPENDICES}
+\renewcommand*{\theHsection}{appendix.\Alph{section}}
+\input{appendices/appendix_model_details}
+\FloatBarrier
+\end{APPENDICES}
+
+\bibliographystyle{informs2014}
 \bibliography{refs}
 
 \end{document}

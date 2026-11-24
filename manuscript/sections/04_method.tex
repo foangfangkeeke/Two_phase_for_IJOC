@@ -120,10 +120,10 @@ For any facility layout $w\in\mathcal W$, battery selections satisfying \eqref{e
 \end{equation}
 Infeasibility of any route LP certifies infeasibility of the exact scenario subproblem.
 \end{proposition}
-\begin{proof}
+\begin{proof}{Proof.}
 Since $x_{v\tau}\le1$, every feasible solution of the exact subproblem satisfies \eqref{eq:phase-one-plugin-aggregate-bound} and all other route constraints.
 Its route components are therefore feasible for the route LPs with the same total charging cost, proving the lower bound and, by contraposition, the infeasibility claim.
-If the exact subproblem is infeasible, the bound holds by $Q_\omega=+\infty$.
+If the exact subproblem is infeasible, the bound holds by $Q_\omega=+\infty$. \Halmos
 \end{proof}
 
 The Phase 1 restricted master is the following program augmented with all accumulated route feasibility and optimality cuts:
@@ -204,7 +204,7 @@ A feasible configuration must therefore open an additional DWC facility or incre
 \label{prop:monotone-feasibility-cut}
 Cut~\eqref{eq:monotone-feasibility-cut} is valid and weakly dominates \eqref{eq:pointwise-feasibility-cut} at the same anchor.
 \end{proposition}
-\begin{proof}
+\begin{proof}{Proof.}
 First, consider a feasible configuration $(w,z_\omega)$ and another configuration $(\bar w,\bar z_\omega)$ with $\bar w_l\ge w_l$ for every $l\in\mathcal L^{\mathrm D}$ and $B_{\omega,r}(\bar z_{\omega,r})\ge B_{\omega,r}(z_{\omega,r})$ for every $r\in\mathcal R$.
 With the original charging and occupancy decisions unchanged, the DWC charging bounds remain satisfied because $\bar w\ge w$, while the plug-in charging and capacity constraints are unaffected.
 For each route, write $B_{\omega,r}=B_{\omega,r}(z_{\omega,r})$, $\bar B_{\omega,r}=B_{\omega,r}(\bar z_{\omega,r})$, and $\Delta_r=\bar B_{\omega,r}-B_{\omega,r}\ge0$; increase every arrival and departure energy state by $\overline\rho\Delta_r$.
@@ -229,7 +229,7 @@ Consequently, a configuration with no additional facilities and no larger batter
 On the binary domain, these configurations are exactly those with $I_\omega=0$, proving validity.
 
 By the battery-selection constraint \eqref{eq:one-battery}, the battery terms in $I_\omega$ are no greater than their counterparts in $D_\omega$; the same holds for the facility terms.
-Thus $I_\omega\le D_\omega$ on the continuous relaxation, so \eqref{eq:monotone-feasibility-cut} weakly dominates \eqref{eq:pointwise-feasibility-cut}.
+Thus $I_\omega\le D_\omega$ on the continuous relaxation, so \eqref{eq:monotone-feasibility-cut} weakly dominates \eqref{eq:pointwise-feasibility-cut}. \Halmos
 \end{proof}
 
 \paragraph{Repair-enhanced monotone cuts}
@@ -257,6 +257,7 @@ The additional shaded region shows the increase in coverage relative to the orig
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.8\linewidth]{figures/repair_search_example.png}
- \caption{Example of the repair search and excluded regions for one scenario. Numbers indicate the order of the trials.}
+ \caption{Example of the repair search and excluded regions for one scenario.
+ Numbers indicate the order of the trials.}
  \label{fig:repair-search-example}
 \end{figure}
