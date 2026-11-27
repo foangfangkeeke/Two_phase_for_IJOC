@@ -1,0 +1,20 @@
+{
+  "name": "battery_000_ef",
+  "algorithm": "ef",
+  "data": "R28_N5_battery0",
+  "wireless": 0,
+  "raw_log": "raw.log",
+  "native_log": "logs/R28-N5-F50-C4/R28-N5-F50-C4_ef_wireless_reform_2026-11-27_14-49-29.log",
+  "raw_sha256": "303d146a12024b263ea5d6299d415b6fb455d22f96aee5bdd34473a978ded01c",
+  "exit_code": 0,
+  "actual_wall_seconds": 166.20300000000861,
+  "external_memory_guard": false,
+  "peak_private_bytes": 5545201664,
+  "status": "OPTIMAL",
+  "has_solution": true,
+  "lb": 8314.690677,
+  "ub": 8314.690677,
+  "gap_percent": 0.0,
+  "plan": "final.plan",
+  "selected_links": 0
+}

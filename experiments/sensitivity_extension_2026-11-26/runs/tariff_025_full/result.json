@@ -1,0 +1,20 @@
+{
+  "name": "tariff_025_full",
+  "algorithm": "full",
+  "data": "R28_N5_tariff0p25",
+  "wireless": 1,
+  "raw_log": "raw.log",
+  "native_log": "logs/R28-N5-F50-C4/R28-N5-F50-C4_full_wireless_reform_2026-11-26_18-47-15.log",
+  "raw_sha256": "49350a70dc345bdb1ba659f3dba1c71d7d51269e54bf868bdc4d003c70f6c6ea",
+  "exit_code": 0,
+  "actual_wall_seconds": 583.5940000000119,
+  "external_memory_guard": false,
+  "peak_private_bytes": 11853586432,
+  "status": "OPTIMAL",
+  "has_solution": true,
+  "lb": 16987.202996,
+  "ub": 17031.480722,
+  "gap_percent": 0.259976,
+  "plan": "final.plan",
+  "selected_links": 34
+}

@@ -3,8 +3,8 @@
 ## 论文实验图复现
 
 当前实验与出图分支为 `main`，论文撰写分支为 `paper-writing-dwc`。
-在仓库根目录运行 `python manuscript/reproduce_figures.py`，即可校验归档数据并生成第五章的数据图。
-依赖、图与脚本的对应关系及输出位置见 [复现说明](manuscript/REPRODUCE_FIGURES.md)。
+在仓库根目录运行 `python manuscript/reproduce_submission_figures.py`，可生成定稿版 13 张矢量图。
+绘图依赖、图与数据的对应关系及求解入口见 [定稿复现说明](manuscript/REPRODUCE_SUBMISSION.md)。
 
 ## 当前结果
 
@@ -36,7 +36,7 @@
 ## 拉取
 
 ```powershell
-git clone --single-branch --branch codex/final-experiments-2026-11-05 git@github.com:foangfangkeeke/Two_phase_for_IJOC.git wireless-results
+git clone --single-branch --branch main git@github.com:foangfangkeeke/Two_phase_for_IJOC.git wireless-results
 cd wireless-results
 ```
 

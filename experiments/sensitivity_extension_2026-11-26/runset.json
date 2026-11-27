@@ -1,0 +1,354 @@
+{
+  "case": "R28-S5-F50-C4",
+  "archive_revision": "0997910dd4779af5f3738e9df67991fc96ebd15e",
+  "baseline_no_dwc": {
+    "status": "OPTIMAL",
+    "has_solution": true,
+    "ub": 18230.863935
+  },
+  "binaries": {
+    "full": {
+      "path": "experiments/final_2026-11-07/versions/c29cdc5/wireless.exe",
+      "sha256": "a14be609b82aceb66763501b2eacad779592db567dc6382e7656bbbfc0b05fc1",
+      "source_archive": "experiments/final_2026-11-07/versions/c29cdc5/source_snapshot.zip"
+    },
+    "ef": {
+      "path": "experiments/section53_2026-11-09/versions/ef_audit/wireless.exe",
+      "sha256": "9c6d95ad9f98935c09d8e4f949881f96d3ac70731d2d00d4cf2428fc81df1561",
+      "source_snapshot": "experiments/section53_2026-11-09/versions/ef_audit/source_snapshot.zip",
+      "source_snapshot_sha256": "ec557f5d781b85cb406568829c351204fc189f3b9fa3f5afc80a8a441dd45211"
+    }
+  },
+  "variants": {
+    "dwc_025": {
+      "data": "R28_N5_dwc0p25",
+      "family": "dwc",
+      "factor": "0.25",
+      "modified_fields": [
+        "0",
+        "0.54",
+        "6.75",
+        "0.01125"
+      ],
+      "global_sha256": "37519174990138c0187fe3764c5a35dcb977f87c299d1d3819a8eaaac8da1791"
+    },
+    "dwc_000": {
+      "data": "R28_N5_dwc0",
+      "family": "dwc",
+      "factor": "0",
+      "modified_fields": [
+        "0",
+        "0.54",
+        "0",
+        "0.000"
+      ],
+      "global_sha256": "1ed982fede369c1c51b27311184f9074bb878495b12902636949c1a5a0525c18"
+    },
+    "dwc_175": {
+      "data": "R28_N5_dwc1p75",
+      "family": "dwc",
+      "factor": "1.75",
+      "modified_fields": [
+        "0",
+        "0.54",
+        "47.25",
+        "0.07875"
+      ],
+      "global_sha256": "d4b870b6448f6bb976d85badebd56a418383b2164a52dea48f84eb5f5cd27d09"
+    },
+    "dwc_200": {
+      "data": "R28_N5_dwc2",
+      "family": "dwc",
+      "factor": "2",
+      "modified_fields": [
+        "0",
+        "0.54",
+        "54",
+        "0.090"
+      ],
+      "global_sha256": "3bc9e71144be5761acbaefe03eae6aac5ea3f37dd90482d6f8feae77b9780fd8"
+    },
+    "tariff_025": {
+      "data": "R28_N5_tariff0p25",
+      "family": "tariff",
+      "factor": "0.25",
+      "modified_fields": [
+        "0.1663625",
+        "0.1491375",
+        "0.148",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "1774c101a598ba20803f13aca4b69e97c286d2440d524e08c039fcf8eee2de86"
+    },
+    "tariff_075": {
+      "data": "R28_N5_tariff0p75",
+      "family": "tariff",
+      "factor": "0.75",
+      "modified_fields": [
+        "0.1835875",
+        "0.1319125",
+        "0.148",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "6c9264c9d5c48824a3959706486fc78938f1220256e0265b1ef6ad84bb4510d6"
+    },
+    "tariff_125": {
+      "data": "R28_N5_tariff1p25",
+      "family": "tariff",
+      "factor": "1.25",
+      "modified_fields": [
+        "0.2008125",
+        "0.1146875",
+        "0.148",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "cfe6b15f707b62cccbb81468528a10109b6b343795892e96be64e74223b4e811"
+    },
+    "tariff_175": {
+      "data": "R28_N5_tariff1p75",
+      "family": "tariff",
+      "factor": "1.75",
+      "modified_fields": [
+        "0.2180375",
+        "0.0974625",
+        "0.148",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "89c4b512df895a72eb8da004a310b9af0560c071c8fdc1cb39906b04aaca1615"
+    },
+    "battery_025": {
+      "data": "R28_N5_battery0p25",
+      "family": "battery",
+      "factor": "0.25",
+      "modified_fields": [
+        "0.1922",
+        "0.1233",
+        "0.03700",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "ee98a006ff497874fafd6f167c8fcc5fc223e242d7a89b41cdb16aa973e9eb42"
+    },
+    "battery_000": {
+      "data": "R28_N5_battery0",
+      "family": "battery",
+      "factor": "0",
+      "modified_fields": [
+        "0.1922",
+        "0.1233",
+        "0.000",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "13fe37cfc165bc624b0d8257fe76b8c436861116d4cfbc1ad536f6f9e0c7d4fe"
+    },
+    "battery_175": {
+      "data": "R28_N5_battery1p75",
+      "family": "battery",
+      "factor": "1.75",
+      "modified_fields": [
+        "0.1922",
+        "0.1233",
+        "0.25900",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "6f92abc9f4e90b4831957a3445a9b44d66893016c0579ddf865668374415d758"
+    },
+    "battery_200": {
+      "data": "R28_N5_battery2",
+      "family": "battery",
+      "factor": "2",
+      "modified_fields": [
+        "0.1922",
+        "0.1233",
+        "0.296",
+        "0.8",
+        "0.2",
+        "50",
+        "600"
+      ],
+      "global_sha256": "f9fd5a351a0a4f5aff108471ab06093125e7d5ca9ff9cf89910af6ebbae0067e"
+    }
+  },
+  "tasks": [
+    {
+      "name": "dwc_025_full",
+      "data": "R28_N5_dwc0p25",
+      "arm": "full",
+      "family": "dwc",
+      "factor": "0.25",
+      "input_sha256": "37519174990138c0187fe3764c5a35dcb977f87c299d1d3819a8eaaac8da1791"
+    },
+    {
+      "name": "dwc_000_full",
+      "data": "R28_N5_dwc0",
+      "arm": "full",
+      "family": "dwc",
+      "factor": "0",
+      "input_sha256": "1ed982fede369c1c51b27311184f9074bb878495b12902636949c1a5a0525c18"
+    },
+    {
+      "name": "dwc_175_full",
+      "data": "R28_N5_dwc1p75",
+      "arm": "full",
+      "family": "dwc",
+      "factor": "1.75",
+      "input_sha256": "d4b870b6448f6bb976d85badebd56a418383b2164a52dea48f84eb5f5cd27d09"
+    },
+    {
+      "name": "dwc_200_full",
+      "data": "R28_N5_dwc2",
+      "arm": "full",
+      "family": "dwc",
+      "factor": "2",
+      "input_sha256": "3bc9e71144be5761acbaefe03eae6aac5ea3f37dd90482d6f8feae77b9780fd8"
+    },
+    {
+      "name": "tariff_025_full",
+      "data": "R28_N5_tariff0p25",
+      "arm": "full",
+      "family": "tariff",
+      "factor": "0.25",
+      "input_sha256": "1774c101a598ba20803f13aca4b69e97c286d2440d524e08c039fcf8eee2de86"
+    },
+    {
+      "name": "tariff_025_ef",
+      "data": "R28_N5_tariff0p25",
+      "arm": "ef",
+      "family": "tariff",
+      "factor": "0.25",
+      "input_sha256": "1774c101a598ba20803f13aca4b69e97c286d2440d524e08c039fcf8eee2de86"
+    },
+    {
+      "name": "tariff_075_full",
+      "data": "R28_N5_tariff0p75",
+      "arm": "full",
+      "family": "tariff",
+      "factor": "0.75",
+      "input_sha256": "6c9264c9d5c48824a3959706486fc78938f1220256e0265b1ef6ad84bb4510d6"
+    },
+    {
+      "name": "tariff_075_ef",
+      "data": "R28_N5_tariff0p75",
+      "arm": "ef",
+      "family": "tariff",
+      "factor": "0.75",
+      "input_sha256": "6c9264c9d5c48824a3959706486fc78938f1220256e0265b1ef6ad84bb4510d6"
+    },
+    {
+      "name": "tariff_125_full",
+      "data": "R28_N5_tariff1p25",
+      "arm": "full",
+      "family": "tariff",
+      "factor": "1.25",
+      "input_sha256": "cfe6b15f707b62cccbb81468528a10109b6b343795892e96be64e74223b4e811"
+    },
+    {
+      "name": "tariff_125_ef",
+      "data": "R28_N5_tariff1p25",
+      "arm": "ef",
+      "family": "tariff",
+      "factor": "1.25",
+      "input_sha256": "cfe6b15f707b62cccbb81468528a10109b6b343795892e96be64e74223b4e811"
+    },
+    {
+      "name": "tariff_175_full",
+      "data": "R28_N5_tariff1p75",
+      "arm": "full",
+      "family": "tariff",
+      "factor": "1.75",
+      "input_sha256": "89c4b512df895a72eb8da004a310b9af0560c071c8fdc1cb39906b04aaca1615"
+    },
+    {
+      "name": "tariff_175_ef",
+      "data": "R28_N5_tariff1p75",
+      "arm": "ef",
+      "family": "tariff",
+      "factor": "1.75",
+      "input_sha256": "89c4b512df895a72eb8da004a310b9af0560c071c8fdc1cb39906b04aaca1615"
+    },
+    {
+      "name": "battery_025_full",
+      "data": "R28_N5_battery0p25",
+      "arm": "full",
+      "family": "battery",
+      "factor": "0.25",
+      "input_sha256": "ee98a006ff497874fafd6f167c8fcc5fc223e242d7a89b41cdb16aa973e9eb42"
+    },
+    {
+      "name": "battery_025_ef",
+      "data": "R28_N5_battery0p25",
+      "arm": "ef",
+      "family": "battery",
+      "factor": "0.25",
+      "input_sha256": "ee98a006ff497874fafd6f167c8fcc5fc223e242d7a89b41cdb16aa973e9eb42"
+    },
+    {
+      "name": "battery_000_full",
+      "data": "R28_N5_battery0",
+      "arm": "full",
+      "family": "battery",
+      "factor": "0",
+      "input_sha256": "13fe37cfc165bc624b0d8257fe76b8c436861116d4cfbc1ad536f6f9e0c7d4fe"
+    },
+    {
+      "name": "battery_000_ef",
+      "data": "R28_N5_battery0",
+      "arm": "ef",
+      "family": "battery",
+      "factor": "0",
+      "input_sha256": "13fe37cfc165bc624b0d8257fe76b8c436861116d4cfbc1ad536f6f9e0c7d4fe"
+    },
+    {
+      "name": "battery_175_full",
+      "data": "R28_N5_battery1p75",
+      "arm": "full",
+      "family": "battery",
+      "factor": "1.75",
+      "input_sha256": "6f92abc9f4e90b4831957a3445a9b44d66893016c0579ddf865668374415d758"
+    },
+    {
+      "name": "battery_175_ef",
+      "data": "R28_N5_battery1p75",
+      "arm": "ef",
+      "family": "battery",
+      "factor": "1.75",
+      "input_sha256": "6f92abc9f4e90b4831957a3445a9b44d66893016c0579ddf865668374415d758"
+    },
+    {
+      "name": "battery_200_full",
+      "data": "R28_N5_battery2",
+      "arm": "full",
+      "family": "battery",
+      "factor": "2",
+      "input_sha256": "f9fd5a351a0a4f5aff108471ab06093125e7d5ca9ff9cf89910af6ebbae0067e"
+    },
+    {
+      "name": "battery_200_ef",
+      "data": "R28_N5_battery2",
+      "arm": "ef",
+      "family": "battery",
+      "factor": "2",
+      "input_sha256": "f9fd5a351a0a4f5aff108471ab06093125e7d5ca9ff9cf89910af6ebbae0067e"
+    }
+  ]
+}

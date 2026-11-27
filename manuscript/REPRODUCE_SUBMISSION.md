@@ -1,0 +1,44 @@
+# 论文定稿插图与实验复现
+
+此工作流位于 `main`，生成论文分支 `paper-writing-dwc` 使用的 13 张矢量图。
+图的 LaTeX 标题、Note 和正文引用随论文维护。
+
+## 出图
+
+需要 Python 3.10+、Times New Roman、TeX Live 的 `pdflatex`（含
+`extarticle` 和 `newtxtext`），以及 PATH 上的 `pdfinfo`、`pdfimages` 和
+`pdffonts`。请使用完整克隆，脚本从仓库中已归档的固定提交读取部分调度和成本表。
+
+```powershell
+python -m pip install -r manuscript/requirements-figures.txt
+python scripts/analysis/run_sensitivity_extension.py verify
+python manuscript/reproduce_submission_figures.py
+```
+
+默认输出到 `outputs/submission_figures/`，也可用 `--output-dir` 指定目录。
+入口核验每个 PDF 的页数、矢量内容和字体嵌入。三张多联图按论文分支采用的尺寸
+裁切并拼接，底图署名随论文 Note 排版。出图使用归档求解结果，无需 COPT。
+
+| 输出目录 | 图 | 脚本和来源 |
+| --- | --- | --- |
+| `ch03` | 任务链、两阶段决策、路网映射 | `figure-scripts/*_redraw.py` 内的图示定义 |
+| `ch04` | 两阶段流程、修复搜索 | `figure-scripts/*_redraw.py` 内的图示定义 |
+| `ch05` | 路网地图 | `chapter5_network_map_busrouter.py`，[地图数据](data/figure_inputs/) |
+| `ch05` | Phase 2 的 C3 进展 | `chapter5_repair_modes_redraw.py`，归档的 Full、L2P 日志 |
+| `ch05` | Jurong East 机会与电池、占桩、49 能量缺口、333 与 49 重分配 | 两个 `plot_jurong_*.py`，[占桩和调度数据](data/figure_inputs/)，[固定方案审计](../experiments/section53_2026-11-09/) |
+| `ch05` | 成本敏感性 | `plot_cost_sensitivity.py`，Section 5.3、电价实验和[补跑归档](../experiments/sensitivity_extension_2026-11-26/) |
+| `supplement` | 五站点、40 场景访问变化热图 | `chapter5_station_visits_heatmap.py`，R28-S40 访问计数表 |
+
+原第 5 章数据出图和算法、计划审计入口仍可用于历史核查，见
+[历史第 5 章复现说明](REPRODUCE_FIGURES.md)。
+
+## 求解程序与补跑
+
+当前源码和构建配置位于 [src](../src/) 和 [CMakeLists.txt](../CMakeLists.txt)。
+按 [AGENTS.md](../AGENTS.md) 的直接 Ninja Release 命令构建，在当前克隆根目录
+运行。求解需要 Windows、COPT 8.0.7 和有效的 COPT 许可证。
+精确复现历史实验应使用各归档指定的 exe 和对应源码快照，版本索引见仓库
+[README](../README.md)。
+
+敏感性新增点的归档校验、串行补跑和中断恢复命令见
+[敏感性补跑归档](../experiments/sensitivity_extension_2026-11-26/README.md)。

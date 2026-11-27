@@ -1,0 +1,20 @@
+{
+  "name": "dwc_000_full",
+  "algorithm": "full",
+  "data": "R28_N5_dwc0",
+  "wireless": 1,
+  "raw_log": "raw.log",
+  "native_log": "logs/R28-N5-F50-C4/R28-N5-F50-C4_full_wireless_reform_2026-11-26_14-54-23.log",
+  "raw_sha256": "56c8a8ecb8718b092576804301c1dd9c0b5b7ca55d3c9b8ae7aa89879c712aef",
+  "exit_code": 0,
+  "actual_wall_seconds": 42.062000000005355,
+  "external_memory_guard": false,
+  "peak_private_bytes": 10989375488,
+  "status": "OPTIMAL",
+  "has_solution": true,
+  "lb": 16864.887608,
+  "ub": 16916.128289,
+  "gap_percent": 0.30291,
+  "plan": "final.plan",
+  "selected_links": 49
+}

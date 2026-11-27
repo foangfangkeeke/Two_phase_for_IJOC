@@ -1,0 +1,201 @@
+scenario_number,scenario,station_id,station,visits,change_from_base,scheduled_dwell_minutes
+1,base,255,Bt Batok Int,764,0,6237
+1,base,275,Clementi Int,479,0,3684
+1,base,304,Jurong East Int,746,0,6171
+1,base,313,Jurong Town Hall Int,335,0,2834
+1,base,476,Tengah Int,439,0,3357
+2,charger_tengah_up10,255,Bt Batok Int,780,16,6140
+2,charger_tengah_up10,275,Clementi Int,479,0,3684
+2,charger_tengah_up10,304,Jurong East Int,746,0,6171
+2,charger_tengah_up10,313,Jurong Town Hall Int,343,8,2792
+2,charger_tengah_up10,476,Tengah Int,484,45,3741
+3,lo10pct,255,Bt Batok Int,689,-75,6051
+3,lo10pct,275,Clementi Int,431,-48,3585
+3,lo10pct,304,Jurong East Int,673,-73,5829
+3,lo10pct,313,Jurong Town Hall Int,302,-33,2659
+3,lo10pct,476,Tengah Int,396,-43,3244
+4,route_984_up20,255,Bt Batok Int,764,0,6237
+4,route_984_up20,275,Clementi Int,479,0,3684
+4,route_984_up20,304,Jurong East Int,746,0,6171
+4,route_984_up20,313,Jurong Town Hall Int,351,16,2807
+4,route_984_up20,476,Tengah Int,439,0,3357
+5,route_941_down30,255,Bt Batok Int,733,-31,5985
+5,route_941_down30,275,Clementi Int,479,0,3684
+5,route_941_down30,304,Jurong East Int,746,0,6171
+5,route_941_down30,313,Jurong Town Hall Int,335,0,2834
+5,route_941_down30,476,Tengah Int,439,0,3357
+6,route_285_up10,255,Bt Batok Int,764,0,6237
+6,route_285_up10,275,Clementi Int,488,9,3810
+6,route_285_up10,304,Jurong East Int,746,0,6171
+6,route_285_up10,313,Jurong Town Hall Int,335,0,2834
+6,route_285_up10,476,Tengah Int,439,0,3357
+7,route_334_down10,255,Bt Batok Int,764,0,6237
+7,route_334_down10,275,Clementi Int,479,0,3684
+7,route_334_down10,304,Jurong East Int,735,-11,6083
+7,route_334_down10,313,Jurong Town Hall Int,335,0,2834
+7,route_334_down10,476,Tengah Int,439,0,3357
+8,route_452_down20,255,Bt Batok Int,764,0,6237
+8,route_452_down20,275,Clementi Int,479,0,3684
+8,route_452_down20,304,Jurong East Int,746,0,6171
+8,route_452_down20,313,Jurong Town Hall Int,335,0,2834
+8,route_452_down20,476,Tengah Int,436,-3,3342
+9,route_96_up20,255,Bt Batok Int,764,0,6237
+9,route_96_up20,275,Clementi Int,499,20,3841
+9,route_96_up20,304,Jurong East Int,746,0,6171
+9,route_96_up20,313,Jurong Town Hall Int,335,0,2834
+9,route_96_up20,476,Tengah Int,439,0,3357
+10,charger_clementi_up20,255,Bt Batok Int,781,17,6415
+10,charger_clementi_up20,275,Clementi Int,574,95,4302
+10,charger_clementi_up20,304,Jurong East Int,746,0,6171
+10,charger_clementi_up20,313,Jurong Town Hall Int,335,0,2834
+10,charger_clementi_up20,476,Tengah Int,439,0,3357
+11,charger_btbatok_up10,255,Bt Batok Int,839,75,7202
+11,charger_btbatok_up10,275,Clementi Int,488,9,3666
+11,charger_btbatok_up10,304,Jurong East Int,746,0,6171
+11,charger_btbatok_up10,313,Jurong Town Hall Int,335,0,2834
+11,charger_btbatok_up10,476,Tengah Int,456,17,3501
+12,route_334_up10,255,Bt Batok Int,764,0,6237
+12,route_334_up10,275,Clementi Int,479,0,3684
+12,route_334_up10,304,Jurong East Int,757,11,6202
+12,route_334_up10,313,Jurong Town Hall Int,335,0,2834
+12,route_334_up10,476,Tengah Int,439,0,3357
+13,charger_jurongtownhall_up10,255,Bt Batok Int,764,0,6237
+13,charger_jurongtownhall_up10,275,Clementi Int,479,0,3684
+13,charger_jurongtownhall_up10,304,Jurong East Int,746,0,6171
+13,charger_jurongtownhall_up10,313,Jurong Town Hall Int,368,33,2949
+13,charger_jurongtownhall_up10,476,Tengah Int,447,8,3402
+14,route_78_down10,255,Bt Batok Int,764,0,6237
+14,route_78_down10,275,Clementi Int,479,0,3684
+14,route_78_down10,304,Jurong East Int,746,0,6171
+14,route_78_down10,313,Jurong Town Hall Int,326,-9,2826
+14,route_78_down10,476,Tengah Int,439,0,3357
+15,route_984_up10,255,Bt Batok Int,764,0,6237
+15,route_984_up10,275,Clementi Int,479,0,3684
+15,route_984_up10,304,Jurong East Int,746,0,6171
+15,route_984_up10,313,Jurong Town Hall Int,343,8,2855
+15,route_984_up10,476,Tengah Int,439,0,3357
+16,route_66_up10,255,Bt Batok Int,764,0,6237
+16,route_66_up10,275,Clementi Int,479,0,3684
+16,route_66_up10,304,Jurong East Int,754,8,6214
+16,route_66_up10,313,Jurong Town Hall Int,335,0,2834
+16,route_66_up10,476,Tengah Int,439,0,3357
+17,route_41_up20,255,Bt Batok Int,764,0,6237
+17,route_41_up20,275,Clementi Int,479,0,3684
+17,route_41_up20,304,Jurong East Int,760,14,6299
+17,route_41_up20,313,Jurong Town Hall Int,335,0,2834
+17,route_41_up20,476,Tengah Int,439,0,3357
+18,route_333_up10,255,Bt Batok Int,764,0,6237
+18,route_333_up10,275,Clementi Int,479,0,3684
+18,route_333_up10,304,Jurong East Int,756,10,6318
+18,route_333_up10,313,Jurong Town Hall Int,335,0,2834
+18,route_333_up10,476,Tengah Int,439,0,3357
+19,charger_clementi_up10,255,Bt Batok Int,773,9,6327
+19,charger_clementi_up10,275,Clementi Int,527,48,4166
+19,charger_clementi_up10,304,Jurong East Int,746,0,6171
+19,charger_clementi_up10,313,Jurong Town Hall Int,335,0,2834
+19,charger_clementi_up10,476,Tengah Int,439,0,3357
+20,global_up20,255,Bt Batok Int,913,149,7671
+20,global_up20,275,Clementi Int,574,95,4302
+20,global_up20,304,Jurong East Int,895,149,6895
+20,global_up20,313,Jurong Town Hall Int,401,66,2983
+20,global_up20,476,Tengah Int,526,87,3952
+21,route_992_up20,255,Bt Batok Int,791,27,6236
+21,route_992_up20,275,Clementi Int,479,0,3684
+21,route_992_up20,304,Jurong East Int,746,0,6171
+21,route_992_up20,313,Jurong Town Hall Int,335,0,2834
+21,route_992_up20,476,Tengah Int,469,30,3684
+22,charger_jurongtownhall_up20,255,Bt Batok Int,764,0,6237
+22,charger_jurongtownhall_up20,275,Clementi Int,479,0,3684
+22,charger_jurongtownhall_up20,304,Jurong East Int,746,0,6171
+22,charger_jurongtownhall_up20,313,Jurong Town Hall Int,401,66,2983
+22,charger_jurongtownhall_up20,476,Tengah Int,455,16,3410
+23,route_49_up20,255,Bt Batok Int,764,0,6237
+23,route_49_up20,275,Clementi Int,479,0,3684
+23,route_49_up20,304,Jurong East Int,763,17,6106
+23,route_49_up20,313,Jurong Town Hall Int,335,0,2834
+23,route_49_up20,476,Tengah Int,439,0,3357
+24,route_98_up10,255,Bt Batok Int,764,0,6237
+24,route_98_up10,275,Clementi Int,479,0,3684
+24,route_98_up10,304,Jurong East Int,754,8,6187
+24,route_98_up10,313,Jurong Town Hall Int,335,0,2834
+24,route_98_up10,476,Tengah Int,439,0,3357
+25,route_333_up20,255,Bt Batok Int,764,0,6237
+25,route_333_up20,275,Clementi Int,479,0,3684
+25,route_333_up20,304,Jurong East Int,765,19,6381
+25,route_333_up20,313,Jurong Town Hall Int,335,0,2834
+25,route_333_up20,476,Tengah Int,439,0,3357
+26,route_98m_up20,255,Bt Batok Int,764,0,6237
+26,route_98m_up20,275,Clementi Int,479,0,3684
+26,route_98m_up20,304,Jurong East Int,754,8,6250
+26,route_98m_up20,313,Jurong Town Hall Int,335,0,2834
+26,route_98m_up20,476,Tengah Int,439,0,3357
+27,route_173_up20,255,Bt Batok Int,781,17,6415
+27,route_173_up20,275,Clementi Int,496,17,3671
+27,route_173_up20,304,Jurong East Int,746,0,6171
+27,route_173_up20,313,Jurong Town Hall Int,335,0,2834
+27,route_173_up20,476,Tengah Int,439,0,3357
+28,route_335_up10,255,Bt Batok Int,764,0,6237
+28,route_335_up10,275,Clementi Int,479,0,3684
+28,route_335_up10,304,Jurong East Int,756,10,6141
+28,route_335_up10,313,Jurong Town Hall Int,335,0,2834
+28,route_335_up10,476,Tengah Int,439,0,3357
+29,route_66_up20,255,Bt Batok Int,764,0,6237
+29,route_66_up20,275,Clementi Int,479,0,3684
+29,route_66_up20,304,Jurong East Int,762,16,6345
+29,route_66_up20,313,Jurong Town Hall Int,335,0,2834
+29,route_66_up20,476,Tengah Int,439,0,3357
+30,route_96_up10,255,Bt Batok Int,764,0,6237
+30,route_96_up10,275,Clementi Int,489,10,3741
+30,route_96_up10,304,Jurong East Int,746,0,6171
+30,route_96_up10,313,Jurong Town Hall Int,335,0,2834
+30,route_96_up10,476,Tengah Int,439,0,3357
+31,route_49_up10,255,Bt Batok Int,764,0,6237
+31,route_49_up10,275,Clementi Int,479,0,3684
+31,route_49_up10,304,Jurong East Int,755,9,6162
+31,route_49_up10,313,Jurong Town Hall Int,335,0,2834
+31,route_49_up10,476,Tengah Int,439,0,3357
+32,route_870_up20,255,Bt Batok Int,764,0,6237
+32,route_870_up20,275,Clementi Int,479,0,3684
+32,route_870_up20,304,Jurong East Int,746,0,6171
+32,route_870_up20,313,Jurong Town Hall Int,351,16,2768
+32,route_870_up20,476,Tengah Int,455,16,3410
+33,route_41_up10,255,Bt Batok Int,764,0,6237
+33,route_41_up10,275,Clementi Int,479,0,3684
+33,route_41_up10,304,Jurong East Int,753,7,6239
+33,route_41_up10,313,Jurong Town Hall Int,335,0,2834
+33,route_41_up10,476,Tengah Int,439,0,3357
+34,charger_tengah_up20,255,Bt Batok Int,795,31,6276
+34,charger_tengah_up20,275,Clementi Int,479,0,3684
+34,charger_tengah_up20,304,Jurong East Int,746,0,6171
+34,charger_tengah_up20,313,Jurong Town Hall Int,351,16,2768
+34,charger_tengah_up20,476,Tengah Int,526,87,3952
+35,charger_clementi_down20,255,Bt Batok Int,747,-17,6112
+35,charger_clementi_down20,275,Clementi Int,384,-95,3295
+35,charger_clementi_down20,304,Jurong East Int,746,0,6171
+35,charger_clementi_down20,313,Jurong Town Hall Int,335,0,2834
+35,charger_clementi_down20,476,Tengah Int,439,0,3357
+36,route_984_down20,255,Bt Batok Int,764,0,6237
+36,route_984_down20,275,Clementi Int,479,0,3684
+36,route_984_down20,304,Jurong East Int,746,0,6171
+36,route_984_down20,313,Jurong Town Hall Int,319,-16,2768
+36,route_984_down20,476,Tengah Int,439,0,3357
+37,route_333_down20,255,Bt Batok Int,764,0,6237
+37,route_333_down20,275,Clementi Int,479,0,3684
+37,route_333_down20,304,Jurong East Int,727,-19,6018
+37,route_333_down20,313,Jurong Town Hall Int,335,0,2834
+37,route_333_down20,476,Tengah Int,439,0,3357
+38,route_189_up20,255,Bt Batok Int,784,20,6437
+38,route_189_up20,275,Clementi Int,479,0,3684
+38,route_189_up20,304,Jurong East Int,746,0,6171
+38,route_189_up20,313,Jurong Town Hall Int,335,0,2834
+38,route_189_up20,476,Tengah Int,439,0,3357
+39,route_282_up20,255,Bt Batok Int,764,0,6237
+39,route_282_up20,275,Clementi Int,496,17,3761
+39,route_282_up20,304,Jurong East Int,746,0,6171
+39,route_282_up20,313,Jurong Town Hall Int,335,0,2834
+39,route_282_up20,476,Tengah Int,439,0,3357
+40,charger_jurongeast_up10,255,Bt Batok Int,764,0,6237
+40,charger_jurongeast_up10,275,Clementi Int,479,0,3684
+40,charger_jurongeast_up10,304,Jurong East Int,822,76,6538
+40,charger_jurongeast_up10,313,Jurong Town Hall Int,335,0,2834
+40,charger_jurongeast_up10,476,Tengah Int,439,0,3357

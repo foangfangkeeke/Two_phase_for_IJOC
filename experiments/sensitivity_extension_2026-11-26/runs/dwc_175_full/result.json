@@ -1,0 +1,20 @@
+{
+  "name": "dwc_175_full",
+  "algorithm": "full",
+  "data": "R28_N5_dwc1p75",
+  "wireless": 1,
+  "raw_log": "raw.log",
+  "native_log": "logs/R28-N5-F50-C4/R28-N5-F50-C4_full_wireless_reform_2026-11-26_14-55-05.log",
+  "raw_sha256": "28ec79423c4b5ff744d87525957124ea45eb0144572c9c0bfe927995214d5721",
+  "exit_code": 0,
+  "actual_wall_seconds": 1861.1720000000205,
+  "external_memory_guard": false,
+  "peak_private_bytes": 13298233344,
+  "status": "OPTIMAL",
+  "has_solution": true,
+  "lb": 17698.159055,
+  "ub": 17829.780736,
+  "gap_percent": 0.738213,
+  "plan": "final.plan",
+  "selected_links": 22
+}

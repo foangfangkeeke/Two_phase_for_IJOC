@@ -8,3 +8,5 @@ data/R*_data/** -text
 experiments/final_2026-11-05/** -text
 experiments/section53_2026-11-09/** -text
 scripts/analysis/** -text
+experiments/sensitivity_extension_2026-11-26/** -text
+manuscript/data/figure_inputs/** -text
