@@ -1,4 +1,6 @@
 \FloatBarrier
+% Put figure titles and explanatory notes in the LaTeX captions or accompanying text.
+% Use panel letters in the artwork and identify the panels in the caption.
 \section{Computational Experiments}
 \label{sec:experiments}
 
@@ -177,6 +179,12 @@ Phase 1 is shared by TPILS and R-TPILS.
 It removes the shared plug-in capacity constraints and eliminates charger-occupancy variables, yielding independent route LPs that provide a valid lower bound for the original problem.
 We assess how quickly the lower bound improves using the retrospective gap $g_t^{\mathrm{ret}}=100(UB^{\mathrm{ref}}-LB_t^R)/UB^{\mathrm{ref}}$, where $UB^{\mathrm{ref}}$ is the best available UB for the same instance.
 
+% Phase 1 revision plan.
+% Use Table~\ref{tab:phase-one-grid} as the main evidence in this subsection.
+% In the revision, remove Figure~\ref{fig:l2p-progress} and its introductory discussion.
+% Retain the R28-F50 timing distinction in one sentence.
+% The first completed iteration within 1\% of the reference UB occurs at 11.9 s.
+% Phase 1 ends at 210.4 s under its own stopping criterion.
 Figure~\ref{fig:l2p-progress} shows that the early Phase 1 iterations account for most of the lower bound improvement on the R28-S5-C4 instances.
 After the first master solve, the retrospective gaps are 64.265\%, 65.518\%, and 67.450\% for F10, F20, and F50, respectively.
 After the fourth master solve, they fall to 0.626\%, 1.178\%, and 0.751\% in 9.6, 10.2, and 10.9 seconds.
@@ -198,6 +206,18 @@ Phase 1 reaches this threshold on 8 of the 9 instances in at most five completed
 Lifted ILS reaches it on 6 instances and requires up to 657 iterations and 1,375.7 seconds.
 Phase 1 also reaches the threshold on two R28 instances for which Lifted ILS does not.
 
+% Lower-bound table revision plan.
+% Rename the caption to Lower-bound progress of Phase 1 and Lifted ILS on S5-C4 instances.
+% Keep the paired iteration and time columns and add Gap at termination (\%) under Phase 1.
+% Compute the added column as $100(1-LB_{\mathrm{end}}^R/UB^{\mathrm{ref}})$.
+% For each instance, use the same reference UB for both methods and for the termination column.
+% Select the smallest verified original-problem UB from runs that reached the 1\% target.
+% Take Phase 1 timing from the archived TPILS run and record the first completed iteration at the threshold.
+% Display the termination gaps in instance order.
+% R3 F10/F20/F50: 0.000, 0.000, 0.000.
+% R12 F10/F20/F50: 0.006, $<0.001$, $<0.001$.
+% R28 F10/F20/F50: 0.626, 1.178, 0.302.
+% In the note, define the threshold and the termination column and explain dashes.
 \begin{table}[!htbp]
 \centering
 \small
@@ -226,6 +246,13 @@ R28-F50 & 4  & 11.9 & --  & -- \\
 \parbox{\linewidth}{\footnotesize\emph{Note.} -- indicates that the threshold is not reached.}
 \end{table}
 
+% Transition to the plug-capacity experiment.
+% Hold R28, S5, and F50 fixed when comparing C4, C3, and C2.
+% Phase 1 relaxes shared plug capacity, so its terminal LB is 17,425.71 in all three cases.
+% The certified distances of that LB from the original optimum are 0--0.30\%, 1.64--2.58\%, and 3.23--10.13\%.
+% For C2, use the verified time-limit incumbent and valid original LB to form the interval.
+% The R-TPILS run for C2 ends with a 7.156\% final gap.
+% Use this comparison to motivate the Phase 2 analysis of feasibility and bound progress.
 \subsubsection{Repair in Phase 2}
 \label{subsec:phase-two-analysis}
 
@@ -241,6 +268,18 @@ R-TPILS continues to obtain verified UBs as the number of scenarios increases fr
 Over these instances, the share of Phase 2 time spent on repair rises from 27.6\% to 37.6\%, and S40 finishes slightly above the target gap at 1.080\%.
 Thus, one of the main computational contributions of repair is to recover verified feasible solutions early in Phase 2.
 
+% Repair comparison table revision plan.
+% Use First feasible (s), Time/status, Repair (s), and Repair share (\%) as the column headings.
+% Add a small row gap after S5-F50-C4 and S5-F50-C2.
+% First feasible gives the elapsed seconds from the start of the run to the first verified feasible solution.
+% A numerical Time/status entry gives the elapsed seconds from the start to the 1\% gap target for the original problem.
+% Use TL as defined in Table~\ref{tab:main-performance} and put the final gap in parentheses when available.
+% A dash indicates that no feasible solution was verified.
+% Repair share is the percentage of Phase~2 time spent on repair.
+% Use S5-F50-C4 as the common baseline for the capacity and scenario-count comparisons.
+% For C2, report the verified feasible solution and the 7.156\% final gap.
+% Explain the 4.4\% repair share in one sentence.
+% RSP evaluation and master solves account for 94.3\% of Phase~2 time, and repair is triggered in four iterations before termination.
 \begin{table}[!htbp]
 \centering
 \scriptsize
@@ -265,6 +304,16 @@ S40-F50-C4 & --    & TL    & 4010.5  & TL (1.080\%)  & 2125.1 & 37.6 \\
 \end{tabular*}
 \end{table}
 
+% Phase 2 figure revision plan.
+% Discuss F10 using Table~\ref{tab:repair-comparison}, which reports the earlier first feasible solution and the later attainment of the 1\% gap with R-TPILS.
+% Replace the four-panel display with a single plot of the TPILS and R-TPILS lower-bound trajectories on R28-S5-F50-C3.
+% Measure wall-clock time from each method's Phase~2 switch and end each trajectory at its recorded termination.
+% Use the same elapsed-time comparison in the figure and accompanying text.
+% R-TPILS takes a sustained LB lead at about 2,585 s from the Phase~2 switch.
+% The comparison after ten iterations refers to equal iteration counts.
+% At the R-TPILS endpoint of about 2,837 s, its LB is 17,716.32 and the TPILS LB at the same time is 17,689.03.
+% Report the resulting 0.154\% LB improvement for this instance and the TPILS LB of 17,689.68 at its time limit.
+% Use the table for first-feasible and total repair timing, and focus the C3 plot on the LB comparison.
 Figure~\ref{fig:repair-phase2} traces this tradeoff in two representative cases.
 On F10 (short for R28-S5-F10-C4), repair reduces the time to the first incumbent but does not accelerate convergence.
 R-TPILS obtains an incumbent in its first iteration, yet repair consumes 20.0\% of its Phase 2 time and the method terminates later.
@@ -340,6 +389,14 @@ Expected plug-in energy increases by about 10\%, with increases at most existing
 The DWC-enabled plan therefore combines wireless and plug-in charging rather than simply replacing the latter.
 Together with the lower overnight-charging expenditure in Table~\ref{tab:dwc-planning-costs}, this pattern indicates a shift toward daytime charging while buses carry smaller batteries.
 
+% Sensitivity figure caption and discussion.
+% Use the caption Battery cost savings and net additional facility and electricity costs.
+% Identify (a) as battery unit cost, (b) as DWC construction cost, and (c) as the day--night tariff spread.
+% Explain that each panel compares matched DWC and no-DWC incumbents on R28-S5-F50-C4.
+% Define battery cost savings as the no-DWC battery cost minus the DWC battery cost.
+% Define net additional facility and electricity costs as the DWC cost minus the no-DWC cost for these components.
+% The difference between the two curves is the incumbent cost saving from allowing DWC.
+% Explain that 100\% denotes the common baseline and that the tariff experiment holds the arithmetic mean price fixed.
 \subsubsection{Cost sensitivity}
 
 Figure~\ref{fig:planning-cost-sensitivity} and Table~\ref{tab:planning-cost-sensitivity} show that the battery unit cost has a pronounced effect on DWC deployment.

@@ -29,3 +29,6 @@ __pycache__/
 /manuscript/figures/duty_chain.png
 /manuscript/figures/physical_service_mapping.png
 /manuscript/figures/two_phase_framework.png
+
+/build
+/manuscript/main*.pdf
