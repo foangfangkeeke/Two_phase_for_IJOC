@@ -2,63 +2,63 @@
 \section{A Two-Phase Integer L-Shaped Method}
 \label{sec:method}
 
-The two-stage structure of \eqref{eq:two-stage-model} naturally lends itself to an integer L-shaped decomposition \citep{laporte_integer_1993}.
-The master determines the scenario-independent facility layout $w$, and each scenario subproblem selects batteries and charging operations under that layout.
-We refer to this natural decomposition as ILS.
-With $\Phi_\omega(w)=\min\{C_\omega(u_\omega):u_\omega\in\mathcal U_\omega(w)\}$ denoting the scenario value, the exact epigraph formulation is
+The two-stage structure of \eqref{eq:two-stage-model} naturally lends itself to an ILS.
+The master determines the scenario-independent DWC layout $w$, and each scenario subproblem selects batteries and charging operations under that layout.
+We refer to ILS applied to this natural decomposition as Nat-ILS.
+Let $\Phi_\omega(w)=\min\{C_\omega(u_\omega):u_\omega\in\mathcal U_\omega(w)\}$ denote the scenario value, with $\Phi_\omega(w)=+\infty$ when the scenario subproblem is infeasible.
+The exact epigraph formulation is
 \begin{equation}
 \begin{aligned}
  \min_{w,\theta^{\mathrm N}}\quad
- &C^{\mathrm{fac}}(w)+\sum_{\omega\in\Omega}p_\omega\theta_\omega^{\mathrm N}\\
+ &C^{\mathrm D}(w)+\sum_{\omega\in\Omega}p_\omega\theta_\omega^{\mathrm N}\\
  \mathrm{s.t.}\quad
  &w\in\mathcal W,\\
  &\theta_\omega^{\mathrm N}\ge\Phi_\omega(w),\qquad\omega\in\Omega.
 \end{aligned}
 \label{eq:natural-ils-value-master}
 \end{equation}
-Here $\Phi_\omega(w)=+\infty$ if the scenario subproblem is infeasible, and $\theta_\omega^{\mathrm N}$ represents its combined battery and charging cost.
 
 \subsection{Variable lifting and valid inequalities}
 \label{subsec:lifted-reformulation}
 
-In ILS, battery capacities and their costs are determined within the scenario subproblems and enter the master through $\Phi_\omega(w)$.
-We lift the battery-selection variables $z_\omega$ into the master to represent the trade-off between shared facility investment and scenario-dependent battery capacity explicitly.
-The resulting master jointly selects facilities and battery configurations across scenarios, accounting directly for battery costs and selection constraints.
+In Nat-ILS, battery capacities and their costs are determined within the scenario subproblems and enter the master through $\Phi_\omega(w)$.
+We lift the battery-selection vector $z=(z_\omega)_{\omega\in\Omega}$ into the master to represent the trade-off between shared DWC investment and scenario-dependent battery capacity explicitly.
+The resulting master jointly selects the DWC layout and battery configurations across scenarios, accounting directly for battery costs and selection constraints.
 
 The lifted master is
 \begin{equation}
 \begin{aligned}
- V^L=\min_{w,z,\theta}\quad
- &C^{\mathrm{fac}}(w)+\sum_{\omega\in\Omega}p_\omega
- [C_\omega^{\mathrm{bat}}(z_\omega)+\theta_\omega]\\
+ \min_{w,z,\theta}\quad
+ &C^{\mathrm D}(w)
+ +\sum_{\omega\in\Omega}p_\omega C_\omega^{\mathrm{bat}}(z_\omega)
+ +\sum_{\omega\in\Omega}p_\omega\theta_\omega\\
  \mathrm{s.t.}\quad &w\in\mathcal W,\\
  &\eqref{eq:one-battery}\text{--}\eqref{eq:z-domain},
- \qquad r\in\mathcal R,\ \omega\in\Omega,\\
+ \qquad \omega\in\Omega,\\
  &\theta_\omega\ge Q_\omega(w,z_\omega),\qquad\omega\in\Omega.
 \end{aligned}
 \label{eq:exact-lifted-formulation}
 \end{equation}
-Here $z=(z_\omega)_{\omega\in\Omega}$ and $\theta_\omega$ represents scenario charging cost.
 For fixed $(w,z_\omega)$, the operational subproblem is
 \begin{equation}
 \begin{aligned}
  Q_\omega(w,z_\omega)=\min_{x_\omega,y_\omega}\quad
  &C_\omega^{\mathrm{chg}}(y_\omega)\\
  \mathrm{s.t.}\quad
- &\eqref{eq:plugin-charge-limit}\text{--}\eqref{eq:x-domain},\\
- &\eqref{eq:dwc-charge-limit}\text{--}\eqref{eq:overnight-charge-balance},
- &&r\in\mathcal R,\\
- &y_\omega\ge0.
+ &\eqref{eq:plugin-charge-limit}\text{--}\eqref{eq:x-domain},\quad
+  \eqref{eq:dwc-charge-limit}\text{--}\eqref{eq:overnight-charge-balance},
+ &&r\in\mathcal R,\ m\in\mathcal M_{\omega,r},\\
+ &\eqref{eq:plugin-capacity},
+ &&c\in\mathcal C,\ \tau\in\mathcal T_\omega.
 \end{aligned}
 \label{eq:operational-recourse}
 \end{equation}
 Set $Q_\omega(w,z_\omega)=+\infty$ if the subproblem is infeasible.
 Together, these problems retain all variables, costs, and constraints of \eqref{eq:two-stage-model}.
-We refer to ILS applied directly to this formulation as Lifted ILS.
+We call ILS with master problem~\eqref{eq:exact-lifted-formulation} and scenario subproblems~\eqref{eq:operational-recourse} Lifted-ILS.
 
-\paragraph{Energy-budget valid inequality}
-For each $m\in\mathcal M_{\omega,r}$, let $\mathcal A_m$ contain its traversals, and let $\mathcal V_m^{\mathrm P}$ and $\mathcal A_m^{\mathrm D}$ contain its eligible plug-in visits and DWC traversals, respectively.
-Usable battery energy and maximum charging supply must cover total duty consumption, yielding the following energy-budget valid inequality (VI):
+Summing the energy balances~\eqref{eq:station-energy-balance}--\eqref{eq:link-energy-balance} over a duty and applying the depot conditions~\eqref{eq:initial-boundary-energy}--\eqref{eq:return-boundary-energy} shows that usable battery energy plus energy received during service must cover the duty's total driving energy.
+Replacing the charging amounts by their upper bounds gives the energy-budget valid inequality (VI)
 \begin{equation}
 \begin{aligned}
  &(\overline\rho-\underline\rho)\sum_{k\in\mathcal K}\beta_k z_{\omega,r,k}
@@ -69,51 +69,55 @@ Usable battery energy and maximum charging supply must cover total duty consumpt
 \end{aligned}
 \label{eq:energy-budget-vi}
 \end{equation}
-We add the inequality for the duty with the largest number of trips in each scenario--route pair to the master in both phases.
+For each scenario--route pair, we select a duty with the largest number of trips and add its inequality to the lifted master.
 
 \subsection{Two-phase relaxation and verification}
 \label{subsec:route-lower-bounding}
 
-As the road network and fleet expand, the operational subproblem \eqref{eq:operational-recourse} has more charging decisions and shared-capacity constraints, making it harder to solve.
-TPILS addresses this computational burden in two phases.
-In Phase 1, removing the shared-capacity coupling allows occupancy variables to be eliminated, decomposing each large scenario MILP into small, independent route LPs.
-Phase 2 restores the exact scenario MILPs while retaining the lower bounds generated in Phase 1.
-Figure~\ref{fig:two-phase-framework} summarizes the two phases.
+As the road network and fleet expand, the operational subproblem \eqref{eq:operational-recourse} has more charging decisions, making it harder to solve.
+With the DWC layout and battery capacities fixed, the shared plug-in capacity constraint~\eqref{eq:plugin-capacity} is the only constraint that couples routes within a scenario.
+To exploit this structure, we propose a two-phase integer L-shaped method (TPILS).
+In Phase~1, this constraint is dropped and the plug occupancy variables are eliminated, yielding independent route LPs.
+Phase 2 restores the exact scenario MILPs while retaining the lower bounds and cuts generated in Phase 1.
+Figure~\ref{fig:two-phase-framework} shows how the route LPs in Phase~1 pass bounds and cuts to the master used for scenario verification in Phase~2.
 
-\begin{figure}[htbp]
- \centering
- \includegraphics[width=\linewidth]{figures/two_phase_framework.pdf}
- \caption{Two-phase solution framework for TPILS.}
- \label{fig:two-phase-framework}
+\begin{figure}[!htbp]
+ \FIGURE
+   {\includegraphics[width=\linewidth]{figures/ch04/two-phase-framework.pdf}}
+   {Framework of the two-phase integer L-shaped method.\label{fig:two-phase-framework}}
+   {}
 \end{figure}
 
 \paragraph{Phase 1: Coupling relaxation and route decomposition}
-For fixed $(w,z_\omega)$, we drop the shared plug-in capacity constraints \eqref{eq:plugin-capacity} and eliminate occupancy variables, obtaining
+For fixed $(w,z_\omega)$, dropping the shared plug-in capacity constraints \eqref{eq:plugin-capacity} and eliminating occupancy variables gives the following plug-in charging constraints for duty $m$.
 \begin{equation}
- 0\le q_v^{\mathrm P}\le\bar q^{\mathrm P}|\mathcal T_v|,
- \qquad v\in\mathcal V_{\omega,r}^{\mathrm P}.
+ \left\{\begin{aligned}
+  0\le q_v^{\mathrm P}&\le\bar q^{\mathrm P}|\mathcal T_v|,
+  &&v\in\mathcal V_m^{\mathrm P},\\
+  q_v^{\mathrm P}&=0,
+  &&v\in\mathcal V_m\setminus\mathcal V_m^{\mathrm P}.
+ \end{aligned}\right.
 \label{eq:phase-one-plugin-aggregate-bound}
 \end{equation}
-After the shared-capacity constraints are removed, any charging amount satisfying this bound can be represented by setting $x_{v\tau}=1$ for every $\tau\in\mathcal T_v$.
-The remaining constraints involve one route at a time, and charging cost is additive across routes, $C_\omega^{\mathrm{chg}}=\sum_{r\in\mathcal R}C_{\omega,r}^{\mathrm{chg}}$.
-For each $(\omega,r)$, the resulting route LP is
+For an eligible visit $v$, any charging amount satisfying \eqref{eq:phase-one-plugin-aggregate-bound} can be represented by setting $x_{v\tau}=1$ for every $\tau\in\mathcal T_v$.
+Let $y_{\omega,r}$ collect the charging and battery energy variables for the duties in $\mathcal M_{\omega,r}$, and let $C_{\omega,r}^{\mathrm{chg}}(y_{\omega,r})$ be the sum of their charging costs.
+The constraints now separate by route, and $C_\omega^{\mathrm{chg}}(y_\omega)=\sum_{r\in\mathcal R}C_{\omega,r}^{\mathrm{chg}}(y_{\omega,r})$.
+The following route LP defines $\widehat Q_{\omega,r}(w,z_{\omega,r})$, with value $+\infty$ when the LP is infeasible.
 \begin{equation}
 \begin{aligned}
  \widehat Q_{\omega,r}(w,z_{\omega,r})=\min_{y_{\omega,r}\ge0}\quad
  &C_{\omega,r}^{\mathrm{chg}}(y_{\omega,r})\\
  \mathrm{s.t.}\quad
- &\eqref{eq:dwc-charge-limit}\text{--}\eqref{eq:overnight-charge-balance},\\
- &\eqref{eq:phase-one-plugin-aggregate-bound},\\
- &q_v^{\mathrm P}=0,\qquad v\in\mathcal V_{\omega,r}\setminus\mathcal V_{\omega,r}^{\mathrm P}.
+ &\eqref{eq:dwc-charge-limit}\text{--}\eqref{eq:overnight-charge-balance},
+ \quad\eqref{eq:phase-one-plugin-aggregate-bound},
+ &&m\in\mathcal M_{\omega,r}.
 \end{aligned}
 \label{eq:phase-one-route-value}
 \end{equation}
-All constraints are restricted to route $r$.
-Set $\widehat Q_{\omega,r}(w,z_{\omega,r})=+\infty$ if the route LP is infeasible.
 
 \begin{proposition}[Validity of the route relaxation]
 \label{prop:phase-one-lb}
-For any facility layout $w\in\mathcal W$, battery selections satisfying \eqref{eq:one-battery}--\eqref{eq:z-domain}, and $\omega\in\Omega$,
+For any DWC layout $w\in\mathcal W$, battery selections satisfying \eqref{eq:one-battery}--\eqref{eq:z-domain}, and $\omega\in\Omega$,
 \begin{equation}
  \sum_{r\in\mathcal R}\widehat Q_{\omega,r}(w,z_{\omega,r})\le Q_\omega(w,z_\omega).
 \label{eq:phase-one-lb}
@@ -126,33 +130,28 @@ Its route components are therefore feasible for the route LPs with the same tota
 If the exact subproblem is infeasible, the bound holds by $Q_\omega=+\infty$. \Halmos
 \end{proof}
 
-The Phase 1 restricted master is the following program augmented with all accumulated route feasibility and optimality cuts:
+The Phase~1 restricted master is the following program augmented with the selected energy-budget inequalities~\eqref{eq:energy-budget-vi} and all accumulated route feasibility and optimality cuts.
 \begin{equation}
 \begin{aligned}
  \min_{w,z,\widehat\theta}\quad
- &\left[C^{\mathrm{fac}}(w)+\sum_{\omega\in\Omega}p_\omega
- C_\omega^{\mathrm{bat}}(z_\omega)\right]
+ &C^{\mathrm D}(w)
+ +\sum_{\omega\in\Omega}p_\omega C_\omega^{\mathrm{bat}}(z_\omega)
  +\sum_{\omega\in\Omega}p_\omega\sum_{r\in\mathcal R}\widehat\theta_{\omega,r}\\
  \mathrm{s.t.}\quad &w\in\mathcal W,\\
- &\eqref{eq:one-battery}\text{--}\eqref{eq:z-domain}, &&\omega\in\Omega,\ r\in\mathcal R,\\
- &\eqref{eq:energy-budget-vi},\\
- &\widehat\theta_{\omega,r}\ge0, &&\omega\in\Omega,\ r\in\mathcal R.
+ &\eqref{eq:one-battery}\text{--}\eqref{eq:z-domain},
+ \qquad \omega\in\Omega,\\
+ &\widehat\theta_{\omega,r}\ge0,\qquad\omega\in\Omega,\ r\in\mathcal R.
 \end{aligned}
 \label{eq:phase-one-master}
 \end{equation}
-The bracketed term is the facility and battery cost of $(w,z)$; the remaining term approximates route charging costs through proxies $\widehat\theta_{\omega,r}$ constrained by the accumulated route cuts.
+The last objective term approximates route charging costs through proxies $\widehat\theta_{\omega,r}$ constrained by the accumulated route cuts.
 Optimal route LP solutions generate dual optimality cuts; infeasible route LPs generate feasibility cuts, using a Farkas certificate when available \citep{benders_partitioning_1962}.
-Each cut involves only its route's battery selection and facilities.
 
-Let $LB^R$ be the best Phase 1 master bound and $UB^R$ the lowest objective value among evaluated designs for which all route LPs are feasible.
-Each evaluation adds facility and battery costs to the expected charging cost obtained from the route LPs.
-The phase transition occurs when
+Once a finite upper bound is available, Phase~1 ends when the bounds \(LB^R\) and \(UB^R\) on the relaxed problem satisfy
 \begin{equation}
  g^R=\frac{UB^R-LB^R}{\max\{1,|UB^R|\}}\le\varepsilon_1.
 \label{eq:phase-switch}
 \end{equation}
-Set $g^R=+\infty$ until $UB^R$ is finite.
-The value $LB^R$ also bounds $V^L$, whereas $UB^R$ bounds only the relaxed problem.
 
 \paragraph{Phase 2: Exact scenario verification}
 Phase 2 extends the Phase 1 master to solve the exact lifted formulation \eqref{eq:exact-lifted-formulation}, carrying forward the lower bound $LB^R$ and route cuts.
@@ -170,17 +169,19 @@ At each Phase 2 master solution $(w^*,z^*,\theta^*)$, we first solve one relaxed
 Let $Q_\omega^{\mathrm{LP}}(w,z_\omega)$ denote the value of the linear relaxation of \eqref{eq:operational-recourse}, obtained by replacing \eqref{eq:x-domain} with $0\le x_\omega\le1$; set $Q_\omega^{\mathrm{LP}}=+\infty$ if the relaxation is infeasible.
 The RSP retains shared plug-in capacity across routes and therefore captures interactions omitted by the route LPs.
 Its value satisfies $\sum_{r\in\mathcal R}\widehat Q_{\omega,r}\le Q_\omega^{\mathrm{LP}}\le Q_\omega$.
-In our computational experience, finite RSP values are typically close to their exact counterparts, yielding strong lower-bounding cuts for the master.
-As shown on the right of Figure~\ref{fig:two-phase-framework}, we solve the exact scenario MILPs only if all RSPs are feasible; otherwise, we return to the master.
-Both RSPs and exact scenario MILPs provide optimality cuts when solved to optimality and feasibility cuts when infeasible.
-RSP cuts use LP dual information when available; exact scenario MILPs use integer L-shaped optimality cuts \citep{laporte_integer_1993} and no-good feasibility cuts.
-Once a master design is feasible for every exact scenario subproblem, its evaluated cost provides an upper bound.
-TPILS terminates when this upper bound and the restricted-master lower bound satisfy the prescribed relative tolerance.
+Following \citet{yin_integrated_2022}, we use optimal RSP dual solutions to generate optimality cuts for the master.
+If any RSP is infeasible, TPILS adds feasibility cuts as in Phase~1 and returns to the master (Figure~\ref{fig:two-phase-framework}).
+When all RSPs are feasible, we solve the exact scenario MILPs for the current master design.
+For a scenario MILP that meets the prescribed MIP gap tolerance, we use the solver's lower bound to generate an integer L-shaped optimality cut \citep{laporte_integer_1993}.
+A scenario MILP certified infeasible yields a no-good feasibility cut.
+If we obtain an integer-feasible schedule in every scenario, the evaluated cost of the master design gives an upper bound.
+TPILS terminates when the relative gap between the best upper bound and the restricted-master lower bound is at most $\varepsilon_2$.
 
 \subsection{Monotone feasibility cuts and repair enhancement}
 \label{subsec:resource-monotonicity}
 
-R-TPILS augments TPILS with the repair-enhanced monotone feasibility cuts developed below.
+R-TPILS extends TPILS with repair-enhanced monotone feasibility cuts.
+The repair search can also yield feasible designs.
 When the exact subproblem for scenario $\omega$ certifies $(w^*,z_\omega^*)$ as infeasible, TPILS adds the following pointwise no-good feasibility cut \citep{elci_stochastic_2022}:
 \begin{equation}
  D_\omega(w,z_\omega;w^*,z_\omega^*)=
@@ -189,11 +190,12 @@ When the exact subproblem for scenario $\omega$ certifies $(w^*,z_\omega^*)$ as 
  +\sum_{r\in\mathcal R}\sum_{k\in\mathcal K}z_{\omega,r,k}^*(1-z_{\omega,r,k})\ge1.
 \label{eq:pointwise-feasibility-cut}
 \end{equation}
-On the binary domain, this cut excludes only the evaluated facility and battery configuration.
+On the binary domain, this cut excludes only the evaluated combination of DWC layout and battery capacities.
 \paragraph{Monotone feasibility cuts}
 Operational feasibility is monotone with respect to DWC availability and battery capacity.
-If $(w^*,z_\omega^*)$ is infeasible, any configuration with no additional facilities and no larger batteries is also infeasible.
-A feasible configuration must therefore open an additional DWC facility or increase the battery capacity on at least one route, giving the monotone feasibility cut
+If $(w^*,z_\omega^*)$ is infeasible, so is any configuration with a subset of the links equipped under $w^*$ and with battery capacities at most those selected by $z_\omega^*$ on every route.
+A feasible configuration must therefore equip at least one link that is unequipped under $w^*$ or exceed the battery capacity specified by $z_\omega^*$ on at least one route.
+R-TPILS uses the resulting monotone feasibility cut
 \begin{equation}
  I_\omega(w,z_\omega;w^*,z_\omega^*)=
  \sum_{l\in\mathcal L^{\mathrm D}:w_l^*=0}w_l
@@ -204,39 +206,13 @@ A feasible configuration must therefore open an additional DWC facility or incre
 \label{prop:monotone-feasibility-cut}
 Cut~\eqref{eq:monotone-feasibility-cut} is valid and weakly dominates \eqref{eq:pointwise-feasibility-cut} at the same anchor.
 \end{proposition}
-\begin{proof}{Proof.}
-First, consider a feasible configuration $(w,z_\omega)$ and another configuration $(\bar w,\bar z_\omega)$ with $\bar w_l\ge w_l$ for every $l\in\mathcal L^{\mathrm D}$ and $B_{\omega,r}(\bar z_{\omega,r})\ge B_{\omega,r}(z_{\omega,r})$ for every $r\in\mathcal R$.
-With the original charging and occupancy decisions unchanged, the DWC charging bounds remain satisfied because $\bar w\ge w$, while the plug-in charging and capacity constraints are unaffected.
-For each route, write $B_{\omega,r}=B_{\omega,r}(z_{\omega,r})$, $\bar B_{\omega,r}=B_{\omega,r}(\bar z_{\omega,r})$, and $\Delta_r=\bar B_{\omega,r}-B_{\omega,r}\ge0$; increase every arrival and departure energy state by $\overline\rho\Delta_r$.
-The common shift preserves station and traversal energy balances throughout each duty.
-For every original state $e$, its original bounds imply
-\[
-\begin{aligned}
- e+\overline\rho\Delta_r
- &\ge \underline\rho B_{\omega,r}+\overline\rho\Delta_r
- \ge \underline\rho\bar B_{\omega,r},\\
- e+\overline\rho\Delta_r
- &\le \overline\rho B_{\omega,r}+\overline\rho\Delta_r
- =\overline\rho\bar B_{\omega,r}.
-\end{aligned}
-\]
-The second inequality in the first line follows from $\overline\rho\ge\underline\rho$ and $\Delta_r\ge0$.
-The initial boundary equality is preserved; return energy increases by $\overline\rho\Delta_r$, which is at least the increase $\underline\rho\Delta_r$ in its lower bound.
-In the overnight balance, the increases in the capacity term and terminal energy cancel, so the original overnight charging remains valid.
-The transformed solution is feasible at $(\bar w,\bar z_\omega)$.
-
-Consequently, a configuration with no additional facilities and no larger batteries than $(w^*,z_\omega^*)$ must be infeasible.
-On the binary domain, these configurations are exactly those with $I_\omega=0$, proving validity.
-
-By the battery-selection constraint \eqref{eq:one-battery}, the battery terms in $I_\omega$ are no greater than their counterparts in $D_\omega$; the same holds for the facility terms.
-Thus $I_\omega\le D_\omega$ on the continuous relaxation, so \eqref{eq:monotone-feasibility-cut} weakly dominates \eqref{eq:pointwise-feasibility-cut}. \Halmos
-\end{proof}
+The proof is given in Appendix~\ref{app:monotone-cut-proof}.
 
 \paragraph{Repair-enhanced monotone cuts}
-Because the master minimizes cost, it may generate infeasible configurations close to previously evaluated anchors.
-The resulting monotone cuts may therefore provide only limited additional coverage of the infeasible region.
-Starting from $(w^*,z_\omega^*)$, the repair search first upgrades batteries and then adds facilities, seeking a feasible configuration and identifying configurations that remain infeasible after these increases.
-The last such infeasible configuration found, denoted by $(w^+,z_\omega^+)$, is used as the anchor of the strengthened cut:
+R-TPILS calls repair whenever an exact scenario MILP certifies infeasibility.
+An infeasible RSP generates a feasibility cut and triggers repair at selected infeasibility counts for that scenario.
+Starting from $(w^*,z_\omega^*)$, the search tests configurations with larger batteries or DWC on additional links.
+The last configuration certified infeasible, denoted by $(w^+,z_\omega^+)$, is used as the anchor of the strengthened cut
 \begin{equation}
 \begin{aligned}
  I_\omega(w,z_\omega;w^+,z_\omega^+)&\ge1,\qquad Q_\omega(w^+,z_\omega^+)=+\infty,\\
@@ -246,18 +222,8 @@ The last such infeasible configuration found, denoted by $(w^+,z_\omega^+)$, is 
 \label{eq:repair-monotone-cut}
 \end{equation}
 This cut can exclude a larger region of infeasible configurations.
+Appendix~\ref{app:repair-figure} describes the repair search and illustrates the additional region excluded by the cut.
 
-Figure~\ref{fig:repair-search-example} illustrates the search for one scenario.
-Battery upgrades are listed in ascending order of incremental cost, and unbuilt facilities in ascending order of construction cost.
-A prefix of length $h$ contains the $h$ lowest-cost entries in the corresponding list.
-The first evaluation upgrades each eligible route's battery by one level (point 1).
-Because this candidate is feasible, the search evaluates successively halved prefixes of the battery-upgrade list until it finds the first infeasible candidate (point 2).
-Starting from point 2, the facility search applies the same prefix-halving procedure to the facility list and stops when it finds the infeasible anchor at point 4.
-The additional shaded region shows the increase in coverage relative to the original cut.
-\begin{figure}[htbp]
- \centering
- \includegraphics[width=0.8\linewidth]{figures/repair_search_example.png}
- \caption{Example of the repair search and excluded regions for one scenario.
- Numbers indicate the order of the trials.}
- \label{fig:repair-search-example}
-\end{figure}
+If repair finds a feasible trial for each scenario in which the current master design was certified infeasible, we combine these trials with the original design for the other scenarios to form a candidate design.
+The candidate uses the union of the equipped DWC links and retains each scenario's battery selection.
+We solve the exact scenario MILPs for this candidate. Its total cost gives an upper bound on the original problem only if every scenario MILP yields an integer-feasible schedule.

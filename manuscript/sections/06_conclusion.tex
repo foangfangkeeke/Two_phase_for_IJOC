@@ -2,24 +2,20 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper studies a two-stage stochastic DWC facility location problem for electric-bus networks under uncertain future service plans.
-We identify two structural properties of its recourse: cross-route coupling arises only from shared plug-in capacity, and operational feasibility is monotone in DWC availability and battery capacity.
-Building on these properties, we develop R-TPILS.
-Its TPILS core combines an equivalent lifted reformulation, energy-budget inequalities, route LP relaxations, and exact scenario verification.
-R-TPILS augments this core with a repair search and monotone feasibility cuts.
+This paper studies the S-DWCP, a DWC planning problem for electric-bus networks under uncertain service plans.
+In the first stage, the model selects a common DWC layout before the service plan is known.
+In the second stage, it determines route-level battery capacities and charging schedules for each service plan, subject to the limited number of plugs at existing charging stations.
+To solve the model, we develop R-TPILS, combining a lifted reformulation, a two-phase procedure, and repair-enhanced monotone feasibility cuts.
+Computational experiments based on the Tower Transit bus network in Singapore yield three key findings.
+First, R-TPILS reaches the target gap on all nine main instances within two hours.
+It quickly obtains strong lower bounds on most main instances and finds verified feasible solutions on challenging instances where a benchmark method finds none.
+Second, in a matched comparison for the 28-route network, the DWC-enabled plan costs about 4.1\% less and uses about 23\% less battery capacity per bus on average than the plan with plug-in charging alone.
+Its charging schedules shift energy toward daytime and reallocate plug time among routes, providing opportunities for a route without direct DWC access to use smaller batteries.
+Third, sensitivity analysis shows that DWC offers greater savings in the tested plans when battery costs are higher, DWC installation costs are lower, or the day--night electricity price difference is narrower.
 
-Computational results based on the Tower Transit bus network in Singapore support two main conclusions.
-First, the components of R-TPILS address complementary computational bottlenecks.
-The energy-budget inequalities screen infeasible configurations early, and Phase 1 quickly establishes tight lower bounds.
-The repair search helps recover verified feasible solutions on difficult instances, and monotone cuts can further improve lower bounds.
-These benefits vary across instances.
-Overall, R-TPILS reaches the 1\% target on all nine main instances, compared with eight for TPILS and at most six for the remaining methods.
-Second, DWC changes the balance between onboard storage and daytime energy supply.
-Mean battery capacity decreases by about 23\%, while energy supply shifts from overnight toward daytime charging.
-
-Several extensions appear promising.
-First, accounting for battery weight in energy consumption would make the planning model more realistic by capturing the relationship between battery capacity and energy use.
-Second, repair helps when feasible solutions to the exact scenario subproblems are hard to find, but its additional search can outweigh the benefit on easier instances.
-Future work could investigate when and how repair should be applied.
-Finally, similar capacity coupling and feasibility monotonicity may arise in other transport planning problems, including berth planning, bus depot planning, and electric-truck charging infrastructure planning.
-The proposed framework could therefore be extended to these settings.
+Several directions remain for future research.
+First, the model assumes that energy consumption is independent of battery capacity.
+Accounting for battery weight would capture its effect on energy use and require reassessing feasibility monotonicity.
+Second, repair can help find feasible solutions when exact scenario subproblems are difficult, but the additional search can outweigh its benefit on easier instances.
+Future work could investigate when and how to apply repair.
+Finally, the framework could be extended to other transport planning problems with similar coupling and monotonicity, such as berth planning, bus depot planning, and electric-truck charging infrastructure planning.

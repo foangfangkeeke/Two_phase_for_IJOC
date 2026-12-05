@@ -1,80 +1,68 @@
 \FloatBarrier
-% Put figure titles and explanatory notes in the LaTeX captions or accompanying text.
-% Use panel letters in the artwork and identify the panels in the caption.
 \section{Computational Experiments}
 \label{sec:experiments}
 
-In this section, we conduct computational experiments to validate the proposed solution algorithms for the DWC planning problem.
-The benchmark uses 28 Tower Transit bus routes in western Singapore, whose geographic coverage is shown in Figure~\ref{fig:benchmark-map}.
-The processed R28 network has 493 stations and 624 directed links.
-All monetary values reported in the experiments are expressed in USD per representative day.
+In this section, we conduct computational experiments to validate the proposed solution algorithms for the S-DWCP.
+Figure~\ref{fig:benchmark-map} shows the 28 Tower Transit bus routes in western Singapore used to construct the benchmark instances.
+Each service scenario represents one operating day, and we report plan costs in USD per representative day.
 The algorithms are implemented in C++ and run on a computer with an Intel Core i5-14600K processor and 32 GB of RAM.
-COPT 8.0.7 is used to solve the linear and mixed-integer programs.
-Our code and data are available in the accompanying GitHub repository.
+COPT 8.0.7 is used to solve all MILP and LP models whenever required in the solution process.
 
 \begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.6\linewidth]{figures/chapter5_network_map.png}
-\caption{Geographic coverage of the 28 selected bus services in western Singapore.
-The map displays the services on BusRouter SG.
-Source: \href{https://busrouter.sg/}{BusRouter SG}}
-\label{fig:benchmark-map}
+  \FIGURE
+    {\includegraphics[width=.60\linewidth]{figures/ch05/network-map.pdf}}
+    {An illustration of the 28-route bus network in western Singapore.\label{fig:benchmark-map}}
+    {}
 \end{figure}
 
-\subsection{Efficiency of the Proposed Algorithm}
+\subsection{Overall Performance}
 \label{subsec:overall-performance}
 
-An instance code has the form R-S-F-C, with the numbers following the four letters giving the route count, scenario count, candidate DWC link count, and chargers per existing plug-in location.
-R3 and R12 are nested subsets of the 28-route network.
+Instances are coded with the form R-S-F-C, with the four numbers giving the counts of routes, scenarios, candidate DWC links, and plugs per existing plug-in station.
+For fixed sets of routes and scenarios, we rank links by aggregate scheduled traversal time and retain the top $F$ as DWC candidates.
+The route sets R3, R12, and R28, the scenario sets S5, S10, S20, and S40, and the DWC candidate sets F10, F20, and F50 are each nested.
 Each scenario specifies a timetable, bus duties, and the active fleet for one service plan on the same physical network.
-The plans include a base case and service-frequency increases or decreases across the network, on routes serving a selected terminal, or on several individual routes.
-Within each fixed route and scenario set, candidate DWC links are ranked by aggregate scheduled traversal time, so the F10, F20, and F50 sets are nested.
-Figure~\ref{fig:station-visits} illustrates the variation in scheduled visits to the five existing plug-in stations across the R28-S40 service plans.
-The total number of visits ranges from 2,491 to 3,309 per scenario, compared with 2,763 in the base plan.
-Bt Batok and Jurong East have the two highest visit counts in every plan, and the counts vary across plans at all five stations.
+We use the base timetable and construct alternatives by adding or removing trips across the network, on routes serving a terminal such as Tengah, or on individual routes.
+Appendix~\ref{app:scenario-visits} describes how we construct vehicle duties and alternative scenarios and compares scheduled visits to plug-in stations across scenarios.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.6\linewidth]{figures/chapter5_station_visits.png}
-\caption{Scheduled visits to the five existing plug-in stations across the R28-S40 service plans.}
-\label{fig:station-visits}
-\end{figure}
-
-The main comparison combines the nested R3, R12, and R28 route sets with the F10, F20, and F50 DWC candidate sets, yielding nine S5-C4 instances.
-The comparison includes two baselines (EF and ILS), two ablation variants (Lifted ILS and TPILS), and the proposed R-TPILS.
-Relative to ILS, Lifted ILS uses an equivalent reformulation that lifts scenario-dependent battery variables into the master.
-TPILS incorporates the two-phase framework, and R-TPILS further adds repair-enhanced monotone feasibility cuts.
-Table~\ref{tab:method-components} summarizes these variants, and Table~\ref{tab:main-performance} reports their original-problem bounds, computation times, and stopping outcomes.
+The main comparison combines the nested R3, R12, and R28 route sets with the F10, F20, and F50 DWC candidate sets, yielding nine S5-C4 instances with five equally likely scenarios each.
+Each run uses at most 12 threads and is subject to a soft wall-clock limit of 7,200 seconds.
+The target relative optimality gap for the original problem is 1\%.
+The two-phase methods apply this target in Phase~2 and use a relative gap tolerance of $10^{-4}$ for the Phase~1 relaxation.
+We compare the proposed R-TPILS with two baselines, the extensive form (EF) and Nat-ILS, and two ablation variants, Lifted-ILS and TPILS.
+Relative to Nat-ILS, Lifted-ILS moves scenario-dependent battery choices into the master and adds the energy-budget VI.
+TPILS then adds the two-phase framework, and R-TPILS further adds repair-enhanced monotone feasibility cuts.
+Table~\ref{tab:method-components} lists the components used by each of the five methods.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Algorithmic components}
+\caption{Components of the five solution methods}
 \label{tab:method-components}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Method & RSP & Lifting & VI & Two-phase & Repair + monotone cuts \\
 \midrule
 EF & -- & -- & -- & -- & -- \\
-ILS & $\checkmark^{\mathrm N}$ & -- & -- & -- & -- \\
-Lifted ILS & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- \\
+Nat-ILS & $\checkmark^{\mathrm N}$ & -- & -- & -- & -- \\
+Lifted-ILS & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- \\
 TPILS & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- \\
 R-TPILS & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{\linewidth}{\footnotesize\emph{Note.} $^{\mathrm N}$ The ILS RSP includes battery choices and their costs.}
+\parbox{\linewidth}{\footnotesize\emph{Note.} $^{\mathrm N}$ The RSP of Nat-ILS includes battery choices and their costs.}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\caption{Overall performance on S5-C4 instances}
+\caption{Computational performance on the nine S5-C4 instances}
 \label{tab:main-performance}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l rrr rrr@{}}
 \toprule
- & \multicolumn{3}{c}{EF} & \multicolumn{3}{c}{ILS} \\
+ & \multicolumn{3}{c}{EF} & \multicolumn{3}{c}{Nat-ILS} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 Instance & LB & UB & Time (s) & LB & UB & Time (s) \\
 \midrule
@@ -82,9 +70,9 @@ R3-F10 & 1469.85 & 1469.85 & 5.9 & 1469.85 & 1469.85 & 8.1 \\
 R3-F20 & 1469.85 & 1469.85 & 8.7 & 1469.85 & 1469.85 & 8.5 \\
 R3-F50 & 1469.85 & 1469.85 & 14.7 & 1469.85 & 1469.85 & 8.9 \\
 \midrule
-R12-F10 & 8358.57 & 8365.95 & 57.9 & 8261.55 & 8363.88 & TL \\
-R12-F20 & 8239.55 & 8313.15 & 262.7 & 8154.57 & 8298.44 & TL \\
-R12-F50 & -- & -- & ML & 8072.08 & 8260.38 & TL \\
+R12-F10 & 8358.57 & 8365.95 & 57.9 & 8261.55 & 8363.88 & TL (1.223\%) \\
+R12-F20 & 8239.55 & 8313.15 & 262.7 & 8154.57 & 8298.44 & TL (1.734\%) \\
+R12-F50 & -- & -- & ML & 8072.08 & 8260.38 & TL (2.280\%) \\
 \midrule
 R28-F10 & -- & -- & ML & 0.00 & -- & TL \\
 R28-F20 & -- & -- & ML & 0.00 & -- & TL \\
@@ -94,7 +82,7 @@ R28-F50 & -- & -- & ML & 0.00 & -- & TL \\
 \par\medskip
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l rrr rrr rrr@{}}
 \toprule
- & \multicolumn{3}{c}{Lifted ILS} & \multicolumn{3}{c}{TPILS} & \multicolumn{3}{c}{R-TPILS} \\
+ & \multicolumn{3}{c}{Lifted-ILS} & \multicolumn{3}{c}{TPILS} & \multicolumn{3}{c}{R-TPILS} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
 Instance & LB & UB & Time (s) & LB & UB & Time (s) & LB & UB & Time (s) \\
 \midrule
@@ -112,335 +100,125 @@ R28-F50 & 16934.43 & -- & TL & 17425.71 & 17478.57 & 254.8 & 17425.71 & 17478.57
 \bottomrule
 \end{tabular*}
 \par\smallskip
-\parbox{\linewidth}{\footnotesize\emph{Note.} All runs have a 7,200-second limit, a 12-thread budget, and a 1\% target gap for the original problem; TPILS and R-TPILS use a $10^{-4}$ Phase 1 tolerance.
-A numerical time indicates reaching the target; TL and ML denote time and memory limits.
--- denotes an unrecorded LB or no verified UB.}
+\parbox{\linewidth}{\footnotesize\emph{Note.} TL and ML denote time and memory limits, respectively.
+Parentheses after TL give the terminal gap when both bounds are available.
+A dash indicates that no finite bound was reported.}
 \end{table}
 
-The performance gap between the two-phase methods and the remaining methods widens as the route set grows (Table~\ref{tab:main-performance}).
-All five methods reach the 1\% target on R3, although Lifted ILS, TPILS, and R-TPILS finish sooner than EF and ILS.
-At R12, ILS times out on every instance and EF runs out of memory at F50.
-Lifted ILS still reaches the target, but requires 374--1,417 seconds, compared with 13--22 seconds for TPILS and R-TPILS.
+Table~\ref{tab:main-performance} compares the bounds and solution times of the five methods on the nine S5-C4 instances.
+The performance gap between the two-phase methods and the remaining methods widens as the route set grows.
+All five methods converge on R3, with Lifted-ILS, TPILS, and R-TPILS finishing sooner than EF and Nat-ILS.
+On R12, EF reaches the memory limit on F50, and Nat-ILS times out on all three instances with a verified feasible solution in each.
+Pairing each Nat-ILS lower bound with the lowest UB reported for the same instance still leaves a gap above 1\%.
+Lifted-ILS reaches the target on all three instances in 374--1,417 seconds, compared with 13--22 seconds for the two-phase methods.
 
-The R28 cases separate the methods by whether they can verify a feasible solution within the limit.
-EF reaches the memory limit, and neither ILS nor Lifted ILS reports a verified UB.
-TPILS reaches the target on F10 and F50, while R-TPILS does so on all three instances.
-\FloatBarrier
+On R28, only the two-phase methods return verified feasible solutions within the limit.
+EF reaches the memory limit, and Nat-ILS and Lifted-ILS time out without a verified UB.
+R-TPILS converges on all nine main instances and TPILS on eight.
+On R28-F20, TPILS finishes with a higher LB than R-TPILS but finds no verified feasible solution.
 
-\subsection{Algorithmic analysis}
-\label{subsec:mechanism-analysis}
-
-Following the overall comparison in Table~\ref{tab:main-performance}, we examine the roles of the algorithmic components in more detail.
-The analysis covers the energy-budget inequalities, lower-bound progress in Phase 1, and convergence and repair in Phase 2.
-
-\subsubsection{Energy-budget screening}
-\label{subsec:vi-analysis}
-
-The energy-budget inequalities reject master candidates that lack enough energy to cover a duty before the scenario subproblems are evaluated.
-We assess how this screening affects Lifted ILS by comparing runs with and without VI on the same instances (Table~\ref{tab:vi-ablation}).
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Lifted ILS with and without energy-budget inequalities}
-\label{tab:vi-ablation}
-\begin{tabular}{@{}lcrrrr@{}}
-\toprule
-Instance & VI & LB & UB & Time (s) & VI-violating/visited \\
-\midrule
-R12-F50 & On & 8193.16 & 8198.53 & 1237.1 & -- \\
-R12-F50 & Off & 2743.81 & -- & TL & 20/20 \\
-R28-F50 & On & 16934.43 & -- & TL & -- \\
-R28-F50 & Off & 5089.15 & -- & TL & 4/4 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-VI enables Lifted ILS to reach the 1\% target on R12 in 1,237.1 seconds, while its no-VI counterpart times out without a verified UB (Table~\ref{tab:vi-ablation}).
-The lower-bound trajectories in Figure~\ref{fig:vi-progress} show how the difference develops during the search.
-After the first master solve, the VI version has a much higher LB, as the inequalities can screen out low-cost master candidates that violate the energy requirements.
-For the no-VI version, the LB increases slowly over most of the run.
-The final LB (2,743.81) of the no-VI version is slightly higher than the first recorded LB (2,679.47) of the VI version.
-Evaluating the no-VI master candidates against the inequalities shows that all 20 would have been screened out before scenario evaluation.
-A similar pattern occurs on the more challenging R28-S5-F50-C4 instance, where all four master candidates visited without VI violate the inequalities.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.96\linewidth]{figures/chapter5_vi_progress.pdf}
-\caption{Lower-bound progress of Lifted ILS with and without VI.
-Crosses mark no-VI master candidates that violate VI.}
-\label{fig:vi-progress}
-\end{figure}
-
-\subsubsection{Lower-bound progress in Phase 1}
-\label{subsec:phase-one-analysis}
-
-Phase 1 is shared by TPILS and R-TPILS.
-It removes the shared plug-in capacity constraints and eliminates charger-occupancy variables, yielding independent route LPs that provide a valid lower bound for the original problem.
-We assess how quickly the lower bound improves using the retrospective gap $g_t^{\mathrm{ret}}=100(UB^{\mathrm{ref}}-LB_t^R)/UB^{\mathrm{ref}}$, where $UB^{\mathrm{ref}}$ is the best available UB for the same instance.
-
-% Phase 1 revision plan.
-% Use Table~\ref{tab:phase-one-grid} as the main evidence in this subsection.
-% In the revision, remove Figure~\ref{fig:l2p-progress} and its introductory discussion.
-% Retain the R28-F50 timing distinction in one sentence.
-% The first completed iteration within 1\% of the reference UB occurs at 11.9 s.
-% Phase 1 ends at 210.4 s under its own stopping criterion.
-Figure~\ref{fig:l2p-progress} shows that the early Phase 1 iterations account for most of the lower bound improvement on the R28-S5-C4 instances.
-After the first master solve, the retrospective gaps are 64.265\%, 65.518\%, and 67.450\% for F10, F20, and F50, respectively.
-After the fourth master solve, they fall to 0.626\%, 1.178\%, and 0.751\% in 9.6, 10.2, and 10.9 seconds.
-F10 and F20 terminate shortly thereafter, whereas F50 requires 162 additional iterations to meet the Phase 1 stopping criterion.
-Even in the latter case, Phase 1 ends after 210.4 seconds, less than 3\% of the 7,200-second time limit.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.96\linewidth]{figures/chapter5_l2p_progress.pdf}
-\caption{Phase 1 lower-bound progress on R28-S5-C4.
-The curves report $g_t^{\mathrm{ret}}$ for F10, F20, and F50 over the complete Phase 1 trajectories.
-Small filled markers denote completed master solves in the 15-second inset, open circles mark the first master LB within 1\% of the reference UB, and squares mark Phase 1 termination.}
-\label{fig:l2p-progress}
-\end{figure}
-
-To isolate the contribution of Phase 1, Table~\ref{tab:phase-one-grid} compares its lower-bound progress with that of Lifted ILS across the complete R--F grid at S5-C4.
-Using the same $UB^{\mathrm{ref}}$ for each instance, the table records the first completed iteration satisfying $g_t^{\mathrm{ret}}\le 1\%$ and its elapsed time.
-Phase 1 reaches this threshold on 8 of the 9 instances in at most five completed iterations and 11.9 seconds.
-Lifted ILS reaches it on 6 instances and requires up to 657 iterations and 1,375.7 seconds.
-Phase 1 also reaches the threshold on two R28 instances for which Lifted ILS does not.
-
-% Lower-bound table revision plan.
-% Rename the caption to Lower-bound progress of Phase 1 and Lifted ILS on S5-C4 instances.
-% Keep the paired iteration and time columns and add Gap at termination (\%) under Phase 1.
-% Compute the added column as $100(1-LB_{\mathrm{end}}^R/UB^{\mathrm{ref}})$.
-% For each instance, use the same reference UB for both methods and for the termination column.
-% Select the smallest verified original-problem UB from runs that reached the 1\% target.
-% Take Phase 1 timing from the archived TPILS run and record the first completed iteration at the threshold.
-% Display the termination gaps in instance order.
-% R3 F10/F20/F50: 0.000, 0.000, 0.000.
-% R12 F10/F20/F50: 0.006, $<0.001$, $<0.001$.
-% R28 F10/F20/F50: 0.626, 1.178, 0.302.
-% In the note, define the threshold and the termination column and explain dashes.
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Iterations and time to a 1\% retrospective gap on S5-C4 instances}
-\label{tab:phase-one-grid}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
- & \multicolumn{2}{c}{Phase 1} & \multicolumn{2}{c}{Lifted ILS} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Instance & Iterations & Time (s) & Iterations & Time (s) \\
-\midrule
-R3-F10  & 2  & 0.8  & 2   & 2.8 \\
-R3-F20  & 2  & 0.9  & 2   & 3.0 \\
-R3-F50  & 2  & 0.9  & 2   & 3.3 \\
-\midrule
-R12-F10 & 4  & 5.0  & 13  & 368.9 \\
-R12-F20 & 5  & 6.5  & 657 & 1375.7 \\
-R12-F50 & 5  & 7.4  & 101 & 1229.5 \\
-\midrule
-R28-F10 & 4  & 10.2 & --  & -- \\
-R28-F20 & -- & --   & --  & -- \\
-R28-F50 & 4  & 11.9 & --  & -- \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\parbox{\linewidth}{\footnotesize\emph{Note.} -- indicates that the threshold is not reached.}
-\end{table}
-
-% Transition to the plug-capacity experiment.
-% Hold R28, S5, and F50 fixed when comparing C4, C3, and C2.
-% Phase 1 relaxes shared plug capacity, so its terminal LB is 17,425.71 in all three cases.
-% The certified distances of that LB from the original optimum are 0--0.30\%, 1.64--2.58\%, and 3.23--10.13\%.
-% For C2, use the verified time-limit incumbent and valid original LB to form the interval.
-% The R-TPILS run for C2 ends with a 7.156\% final gap.
-% Use this comparison to motivate the Phase 2 analysis of feasibility and bound progress.
-\subsubsection{Repair in Phase 2}
-\label{subsec:phase-two-analysis}
-
-R-TPILS uses repair to strengthen monotone feasibility cuts in Phase 2.
-When an exact scenario subproblem proves a master candidate infeasible, the repair search increases battery capacities and adds DWC facilities to identify an anchor that remains infeasible after these increases.
-The cut generated from this anchor excludes a larger portion of the infeasible region.
-In this process, the repair search may also find a verified feasible solution and thereby establish a UB.
-
-Table~\ref{tab:repair-comparison} evaluates these effects across the eight R28 instances.
-R-TPILS obtains a verified UB on all eight instances and reaches the target gap on six, whereas TPILS obtains a UB and reaches the target gap on only two.
-When TPILS also obtains a UB, repair either reduces the time to the first UB or is not needed.
-R-TPILS continues to obtain verified UBs as the number of scenarios increases from 10 to 40.
-Over these instances, the share of Phase 2 time spent on repair rises from 27.6\% to 37.6\%, and S40 finishes slightly above the target gap at 1.080\%.
-Thus, one of the main computational contributions of repair is to recover verified feasible solutions early in Phase 2.
-
-% Repair comparison table revision plan.
-% Use First feasible (s), Time/status, Repair (s), and Repair share (\%) as the column headings.
-% Add a small row gap after S5-F50-C4 and S5-F50-C2.
-% First feasible gives the elapsed seconds from the start of the run to the first verified feasible solution.
-% A numerical Time/status entry gives the elapsed seconds from the start to the 1\% gap target for the original problem.
-% Use TL as defined in Table~\ref{tab:main-performance} and put the final gap in parentheses when available.
-% A dash indicates that no feasible solution was verified.
-% Repair share is the percentage of Phase~2 time spent on repair.
-% Use S5-F50-C4 as the common baseline for the capacity and scenario-count comparisons.
-% For C2, report the verified feasible solution and the 7.156\% final gap.
-% Explain the 4.4\% repair share in one sentence.
-% RSP evaluation and master solves account for 94.3\% of Phase~2 time, and repair is triggered in four iterations before termination.
-\begin{table}[!htbp]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\caption{Comparison of TPILS and R-TPILS on R28 diagnostic and extension instances}
-\label{tab:repair-comparison}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l rr rr rr@{}}
-\toprule
-& \multicolumn{2}{c}{TPILS} & \multicolumn{4}{c}{R-TPILS} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-7}
-Instance & First UB (s) & Time/status & First UB (s) & Time/status & Repair (s) & Share (\%) \\
-\midrule
-S5-F10-C4  & 329.2 & 330.4 & 272.4   & 397.5          & 77.2   & 20.0 \\
-S5-F20-C4  & --    & TL    & 239.9   & 767.6          & 175.1  & 23.2 \\
-S5-F50-C4  & 253.5 & 254.8 & 252.7   & 254.1          & 0.0    & 0.0 \\
-S5-F50-C3  & --    & TL    & 580.2   & 3047.5         & 1035.1 & 36.5 \\
-S5-F50-C2  & --    & TL    & 757.8   & TL (7.156\%)  & 310.6  & 4.4 \\
-S10-F50-C4 & --    & TL    & 574.1   & 866.6          & 229.8  & 27.6 \\
-S20-F50-C4 & --    & TL    & 1760.6  & 2965.8         & 650.4  & 34.4 \\
-S40-F50-C4 & --    & TL    & 4010.5  & TL (1.080\%)  & 2125.1 & 37.6 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-% Phase 2 figure revision plan.
-% Discuss F10 using Table~\ref{tab:repair-comparison}, which reports the earlier first feasible solution and the later attainment of the 1\% gap with R-TPILS.
-% Replace the four-panel display with a single plot of the TPILS and R-TPILS lower-bound trajectories on R28-S5-F50-C3.
-% Measure wall-clock time from each method's Phase~2 switch and end each trajectory at its recorded termination.
-% Use the same elapsed-time comparison in the figure and accompanying text.
-% R-TPILS takes a sustained LB lead at about 2,585 s from the Phase~2 switch.
-% The comparison after ten iterations refers to equal iteration counts.
-% At the R-TPILS endpoint of about 2,837 s, its LB is 17,716.32 and the TPILS LB at the same time is 17,689.03.
-% Report the resulting 0.154\% LB improvement for this instance and the TPILS LB of 17,689.68 at its time limit.
-% Use the table for first-feasible and total repair timing, and focus the C3 plot on the LB comparison.
-Figure~\ref{fig:repair-phase2} traces this tradeoff in two representative cases.
-On F10 (short for R28-S5-F10-C4), repair reduces the time to the first incumbent but does not accelerate convergence.
-R-TPILS obtains an incumbent in its first iteration, yet repair consumes 20.0\% of its Phase 2 time and the method terminates later.
-On C3 (short for R28-S5-F50-C3), the LB trajectories reveal a different role for repair.
-R-TPILS initially trails TPILS, but the strengthened cuts allow it to overtake after 10 iterations.
-When R-TPILS converges, its LB is 0.154\% higher than that of TPILS at the same elapsed time, and TPILS remains below this level even at the time limit.
-The same run also shows the feasibility benefit of repair: R-TPILS obtains a UB in the first iteration and converges after 18 iterations, whereas TPILS completes 257 iterations without any incumbent.
-Across these evaluations, the Hamming distance between successive R-TPILS master solutions has a median of 26, more than twice the median of 12 for TPILS.
-The larger moves indicate that the repair-enhanced cuts redirect the master search, helping to achieve the later LB advantage.
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/chapter5_repair_modes.pdf}
-\caption{Phase 2 progress on R28-S5-F10-C4 and R28-S5-F50-C3.
-Panels (a) and (c) report the bounds against wall-clock time from each method's Phase 2 switch.
-Circles (R-TPILS) and diamonds (TPILS) mark completed master solves on the LB curves and incumbent updates after scenario evaluation on the UB curves.
-The inset in Panel (c) reports the Hamming distance between consecutive master solutions, calculated over facility and route--scenario battery decisions.
-Panels (b) and (d) report the recorded R-TPILS component times for each Phase 2 iteration, including the terminal master-only iteration.
-}
-\label{fig:repair-phase2}
-\end{figure}
+The main comparison holds the scenario count and the number of plugs per station fixed.
+Adding scenarios requires a common DWC layout to support more service plans, and fewer plugs tighten the shared capacity constraints that couple charging schedules across routes within a scenario.
+To examine how R-TPILS responds to these changes, we vary the two factors separately in additional R28 tests.
+Appendix~\ref{app:algorithmic-analysis} reports these comparisons and examines the roles of the energy-budget VI, the Phase~1 relaxation, and repair with strengthened monotone cuts.
 
 \FloatBarrier
-\subsection{Planning outcomes and sensitivity}
+\subsection{Planning Effects of DWC}
 \label{subsec:planning-implications}
 
-In this section, we examine three factors affecting the final plans: (i) the availability of DWC, (ii) the battery unit cost, and (iii) the DWC construction cost.
-The main analysis uses R28-S5-F50-C4, with the service-plan scenarios and existing plug-in capacity held fixed.
-The resulting plans are evaluated in terms of solution costs, battery capacities, charging allocations, and DWC deployment.
-
-\subsubsection{Planning effects of DWC}
-
-To assess the cost implications of DWC, the no-DWC case prohibits all candidate DWC installations and reoptimizes the remaining decisions.
-Table~\ref{tab:dwc-planning-costs} shows that the DWC-enabled plan is about 4\% less costly, primarily because the reduction in battery expenditure outweighs the added facility and charging costs.
-With smaller batteries, buses rely more heavily on charging during service, when electricity prices are higher than those for overnight charging.
-Daytime charging expenditure therefore rises substantially and more than offsets the reduction in overnight charging expenditure, so total charging expenditure increases.
-The DWC-enabled plan also costs about 672 less than its no-DWC counterpart under the tighter C3 plug-in capacity.
-Overall, DWC reduces total cost by substituting roadside infrastructure and daytime charging for onboard battery capacity.
+Table~\ref{tab:dwc-planning-costs} compares costs with DWC installed and with no DWC installed for R28-S5-F50-C4.
+The plan with DWC installed costs about 4.1\% less per representative day, chiefly because the fleet spends less on batteries.
+Average battery capacity per bus is 23\% lower.
+With less usable energy on board, buses have a shorter range between charges and need more frequent opportunities to recharge during service.
+Some charging therefore shifts from overnight to daytime hours, when electricity is more expensive.
+This shift adds 644.21~USD per representative day to the fleet's electricity bill, more than the cost of the DWC installation.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Cost decomposition of the matched plans}
+\caption{Cost components of the R28-S5-F50-C4 plans with and without DWC}
 \label{tab:dwc-planning-costs}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Component & No DWC & DWC allowed & Change with DWC \\
+Component & No DWC installed & DWC installed & Change \\
 \midrule
-DWC facilities & 0.00 & 364.50 & 364.50 \\
 Batteries & 7619.04 & 5857.84 & -1761.20 \\
 Daytime charging & 6423.31 & 8031.05 & 1607.75 \\
 Overnight charging & 4188.52 & 3224.98 & -963.53 \\
+DWC installation & 0.00 & 364.50 & 364.50 \\
 Total cost & 18230.86 & 17478.38 & -752.49 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The same resource substitution is reflected in the battery and charging decisions shown in Figure~\ref{fig:planning-adjustments}.
-Across all vehicles and scenarios, the mean battery capacity decreases by about 23\%.
-Nearly half of the route--scenario pairs select a smaller battery, while none selects a larger one.
-Almost all reductions coincide with direct DWC use.
-Route~41 illustrates the strongest route-level shift and uses DWC in every scenario.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.96\linewidth]{figures/chapter5_planning_adjustments.pdf}
-\caption{Battery configurations and charging changes in the matched R28-S5-F50-C4 plans.
-(a) compares route-level battery capacity and shows the charging opportunities.
-(b) reports the change in plug-in energy at each existing station.}
-\label{fig:planning-adjustments}
+\begin{figure}[!b]
+  \FIGURE
+    {\includegraphics[width=.92\linewidth]{figures/ch05/jurong-station-and-routes.pdf}}
+    {Plug occupancy at Jurong East, with charging opportunities and battery capacities by route.\label{fig:jurong-station-routes}}
+    {}
 \end{figure}
 
-Expected plug-in energy increases by about 10\%, with increases at most existing stations.
-The DWC-enabled plan therefore combines wireless and plug-in charging rather than simply replacing the latter.
-Together with the lower overnight-charging expenditure in Table~\ref{tab:dwc-planning-costs}, this pattern indicates a shift toward daytime charging while buses carry smaller batteries.
+The shift toward daytime charging also increases the use of existing plugs alongside DWC.
+Figure~\ref{fig:jurong-station-routes} shows plug use at Jurong East, the busiest station in both plans, alongside charging opportunities and changes in battery capacity on the nine routes that share its plugs.
+Panel~(a) shows consistently higher average plug occupancy with DWC installed across the 30-minute intervals, and the average over the service day rises from 3.16 to 3.43 plugs.
+The station also spends more of the afternoon and evening with all four plugs in use.
+Panel~(b) shows how much grid energy each route could draw per bus-day from its plug-in and DWC charging windows.
+Panel~(c) compares the mean battery capacity per bus with and without DWC installed.
+Eight of the nine routes serving Jurong East gain access to in-motion charging.
+Mean battery capacity falls on seven of these routes, while Route~333 retains the minimum battery size of 50~kWh.
+Route~49 has no access to in-motion charging, yet its mean battery capacity also falls, from 360 to 300~kWh.
 
-% Sensitivity figure caption and discussion.
-% Use the caption Battery cost savings and net additional facility and electricity costs.
-% Identify (a) as battery unit cost, (b) as DWC construction cost, and (c) as the day--night tariff spread.
-% Explain that each panel compares matched DWC and no-DWC incumbents on R28-S5-F50-C4.
-% Define battery cost savings as the no-DWC battery cost minus the DWC battery cost.
-% Define net additional facility and electricity costs as the DWC cost minus the no-DWC cost for these components.
-% The difference between the two curves is the incumbent cost saving from allowing DWC.
-% Explain that 100\% denotes the common baseline and that the tariff experiment holds the arithmetic mean price fixed.
-\subsubsection{Cost sensitivity}
+With the charging schedules of the other routes fixed at their values with no DWC installed, the remaining plug time is insufficient for Route~49 to operate with 300~kWh batteries.
+With DWC installed, buses on equipped routes receive extra energy while traveling and may arrive at the station with enough charge and no need for plug-in charging, leaving a plug available for Route~49 and other routes.
+Figure~\ref{fig:jurong-plug-reallocation} compares minute-by-minute plug use at Jurong East over a 15-minute period that includes the complete charging windows of a Route~333 bus and a Route~49 bus.
+From 13:36 to 13:39, all four plugs are occupied in both plans.
+With DWC installed, the Route~333 bus gives up its plug time to the Route~49 bus.
+To accommodate this reassignment, the Route~333 bus receives energy through DWC and uses a plug at 13:33, when one is idle with no DWC installed.
+Other buses use an idle plug from 13:43 to 13:45, and together these changes keep all four plugs occupied throughout the 15-minute window with DWC installed.
 
-Figure~\ref{fig:planning-cost-sensitivity} and Table~\ref{tab:planning-cost-sensitivity} show that the battery unit cost has a pronounced effect on DWC deployment.
-Across the tested levels, the cost difference increases from 36 to 1,600~USD/day and the number of selected links from 5 to 39, while the mean battery capacity in the DWC-enabled plan falls from 179 to 133~kWh.
-Mean battery capacity decreases more slowly at higher battery cost levels even as DWC deployment continues to expand, indicating diminishing scope to replace additional onboard storage.
+\begin{figure}[!htbp]
+  \FIGURE
+    {\includegraphics[width=.92\linewidth]{figures/ch05/jurong-plug-timeline.pdf}}
+    {An example of plug reallocation between Routes 333 and 49 at Jurong East.\label{fig:jurong-plug-reallocation}}
+    {}
+\end{figure}
+
+
 \FloatBarrier
 
+\subsection{Cost Sensitivity}
+\label{subsec:cost-sensitivity}
+
+The preceding comparison shows that DWC reduces battery costs while increasing DWC installation and electricity costs.
+We next examine how this trade-off changes with the battery unit cost, DWC installation cost, and day--night electricity price spread, using R28-S5-F50-C4 as an example.
+Each factor is varied separately in increments of 25 percentage points, with 100\% representing its baseline value.
+For the electricity price spread, daytime and overnight prices are adjusted equally around their fixed average, so that 0\% corresponds to equal prices.
+Figure~\ref{fig:planning-cost-sensitivity} compares battery cost savings with additional costs, comprising the increases in DWC installation and electricity costs.
+Subtracting the additional costs from the battery cost savings gives the net saving from DWC.
+
 \begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.96\linewidth]{figures/chapter5_cost_sensitivity.pdf}
-\caption{Effects of battery and DWC construction costs on the cost difference and DWC deployment.}
-\label{fig:planning-cost-sensitivity}
+  \FIGURE
+    {\includegraphics[width=\linewidth]{figures/ch05/cost-sensitivity.pdf}}
+    {Effects of cost parameters on battery cost savings and additional costs.\label{fig:planning-cost-sensitivity}}
+    {}
 \end{figure}
 
-As DWC construction costs increase across the tested levels, the cost difference falls from 1,014 to 519~USD/day and the number of selected links falls from 39 to 25.
-At the two highest cost levels, the plans each select 25 links, but the link locations and route-level battery assignments differ.
+Panel~(a) shows that battery cost savings grow faster than the additional costs as the battery unit cost rises, increasing the net saving from DWC.
+The battery cost savings reflect both the reduction in fleet battery capacity achieved with DWC and the battery unit cost itself.
+For a fixed capacity difference between the two plans, the savings increase linearly with the unit cost.
+The dotted line illustrates this effect using the capacity difference at the 150\% level.
+At 25\% of the baseline unit cost, both cases use the same plan with no DWC installed.
+As batteries become more expensive, installing DWC to reduce battery capacity becomes more valuable.
+The DWC plan consequently equips more links and widens the battery capacity difference between the two plans, bringing battery cost savings closer to the reference as the unit cost approaches 150\%.
+Although DWC installation and additional charging become more costly, the growing battery cost savings more than offset these costs and increase the net saving.
+At 150\%, the DWC plan reaches the minimum average battery capacity attainable with the F50 candidate links: equipping the remaining candidates cannot reduce this average further.
+At higher unit costs, the selected DWC layout and battery capacities remain unchanged, and the additional costs stay nearly stable.
+Battery cost savings then increase approximately linearly with the unit cost.
 
-\begin{table}[!htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.7pt}
-\caption{Plans in the cost-sensitivity experiments}
-\label{tab:planning-cost-sensitivity}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-\toprule
-Cost varied & Factor & No DWC & DWC & No DWC $-$ DWC & Links & \shortstack{Mean battery\\capacity with DWC\\(kWh)} \\
-\midrule
-\multicolumn{7}{l}{\textit{Battery unit cost}} \\
-& 50\%  & 14485.99 & 14449.94 & 36.05   & 5  & 178.89 \\
-& 75\%  & 16316.11 & 16069.92 & 246.19  & 17 & 150.89 \\
-& 100\% & 18230.86 & 17478.38 & 752.49  & 26 & 141.32 \\
-& 125\% & 20015.10 & 18893.21 & 1121.89 & 34 & 135.02 \\
-& 150\% & 21882.60 & 20282.12 & 1600.48 & 39 & 133.35 \\
-\addlinespace
-\multicolumn{7}{l}{\textit{DWC construction cost}} \\
-& 50\%  & 18230.86 & 17217.17 & 1013.69 & 39 & 133.35 \\
-& 75\%  & 18230.86 & 17359.54 & 871.32  & 34 & 135.02 \\
-& 100\% & 18230.86 & 17478.38 & 752.49  & 26 & 141.32 \\
-& 125\% & 18230.86 & 17660.70 & 570.16  & 25 & 145.34 \\
-& 150\% & 18230.86 & 17711.98 & 518.88  & 25 & 144.06 \\
-\bottomrule
-\end{tabular*}
-\end{table}
+Panels (b) and (c) of Figure~\ref{fig:planning-cost-sensitivity} show that higher DWC installation costs and a wider day--night price spread both reduce the net saving from DWC.
+In response to higher installation costs, the plan equips fewer links and relies more on battery capacity, reducing battery cost savings.
+The smaller layout also offsets part of the increase in unit installation costs, so the additional costs fluctuate rather than rise consistently.
+A wider price spread similarly makes the shift toward daytime charging more expensive, encouraging the use of larger batteries and reducing reliance on charging during service.
+Although both cost components fluctuate as the plans adjust, the gap between battery savings and additional costs narrows across the tested levels in both experiments, reducing the net savings from DWC.
 
-The two cost components should therefore be evaluated jointly when planning DWC deployment and battery procurement.
-The DWC-enabled plan remains less costly at every tested construction-cost level, with the strongest advantage when batteries are expensive relative to roadside infrastructure.
 \FloatBarrier

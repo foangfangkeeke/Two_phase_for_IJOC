@@ -1,0 +1,32 @@
+\FloatBarrier
+\section{Validity and Dominance of the Monotone Feasibility Cut}
+\label{app:monotone-cut-proof}
+
+\begin{proof}{Proof.}
+First, consider a feasible configuration $(w,z_\omega)$ and another configuration $(\bar w,\bar z_\omega)$ with $\bar w_l\ge w_l$ for every $l\in\mathcal L^{\mathrm D}$ and $B_{\omega,r}(\bar z_{\omega,r})\ge B_{\omega,r}(z_{\omega,r})$ for every $r\in\mathcal R$.
+With the original charging and occupancy decisions unchanged, the DWC charging bounds remain satisfied because $\bar w\ge w$, while the plug-in charging and capacity constraints are unaffected.
+For each route $r$, write $B_{\omega,r}=B_{\omega,r}(z_{\omega,r})$, $\bar B_{\omega,r}=B_{\omega,r}(\bar z_{\omega,r})$, and $\Delta_r=\bar B_{\omega,r}-B_{\omega,r}\ge0$.
+On each duty $m\in\mathcal M_{\omega,r}$, increase both energy states at every visit $v\in\mathcal V_m$ by $\overline\rho\Delta_r$.
+With fixed driving-energy requirements, the shift adds the same amount to both sides of each visit and traversal energy balance.
+For every original state $e$, its original bounds imply
+\[
+\begin{aligned}
+ e+\overline\rho\Delta_r
+ &\ge \underline\rho B_{\omega,r}+\overline\rho\Delta_r
+ \ge \underline\rho\bar B_{\omega,r},\\
+ e+\overline\rho\Delta_r
+ &\le \overline\rho B_{\omega,r}+\overline\rho\Delta_r
+ =\overline\rho\bar B_{\omega,r}.
+\end{aligned}
+\]
+The second inequality in the first line follows from $\overline\rho\ge\underline\rho$ and $\Delta_r\ge0$.
+On each duty, the arrival energy at the first visit and its required value both rise by $\overline\rho\Delta_r$. The energy on return to the depot rises by the same amount, which is at least the increase $\underline\rho\Delta_r$ in its lower bound.
+In the overnight charging balance, the increases in $\overline\rho B_{\omega,r}$ and in the departure energy at the last visit cancel, so the original overnight charging is feasible.
+The transformed solution is feasible at $(\bar w,\bar z_\omega)$.
+
+Consequently, any configuration with a subset of the links equipped under $w^*$ and with battery capacities at most those selected by $z_\omega^*$ on every route is infeasible.
+On the binary domain, these configurations are exactly those with $I_\omega=0$, proving validity.
+
+On each route, the nonnegative battery selection variables sum to one, so the variables for all alternatives to the anchor's choice sum to the battery term in $D_\omega$. The higher-capacity options counted by $I_\omega$ form a subset of these alternatives. The link terms in $I_\omega$ are also a subset of those in $D_\omega$.
+Thus $I_\omega\le D_\omega$ on the continuous relaxation, so the monotone feasibility cut weakly dominates the pointwise cut. \Halmos
+\end{proof}

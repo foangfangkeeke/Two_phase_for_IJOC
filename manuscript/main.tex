@@ -51,22 +51,23 @@
 
 
 \ABSTRACT{%
-Dynamic wireless charging allows electric buses to replenish energy in motion, but transit agencies must decide which road segments to equip before future service plans are known.
+Dynamic wireless charging (DWC) allows electric buses to replenish energy in motion, but transit agencies must decide which road segments to equip before future service plans are known.
 We formulate this problem as a two-stage stochastic program that minimizes installation costs and expected battery and charging costs.
-The first stage selects a common infrastructure layout.
+The first stage selects a common DWC layout.
 For each service scenario, the second stage selects battery capacities by route and schedules charging along prescribed vehicle duties.
 This duty-based formulation tracks battery charge across successive trips and accounts for competition among routes for shared terminal chargers.
 Even with prescribed duties, shared charger capacity makes each scenario subproblem a coupled mixed-integer program.
-We develop a repair-enhanced two-phase integer L-shaped method that exploits this structure.
+We develop a repair-enhanced two-phase integer L-shaped method (R-TPILS) with an equivalent reformulation.
 With the layout and battery capacities fixed, relaxing shared charger capacity separates the routes and allows binary charger-occupancy variables to be eliminated.
 The first phase uses the resulting linear programs to generate bounds and cuts.
 The second phase restores the capacity and occupancy constraints and uses repair to strengthen feasibility cuts.
-On instances derived from 28 Singapore bus routes, the proposed method is the only one of five tested to reach a 1\% optimality gap on all nine main instances within two hours.
-In a matched comparison with plug-in charging alone, allowing wireless charging in motion reduces mean battery capacity by about 23\% and shifts part of the charging from overnight to daytime.
+On instances derived from 28 Singapore bus routes, R-TPILS is the only one of five tested to converge on all nine main instances and finds verified feasible solutions on challenging instances where other methods find none.
+The planning results show that DWC can reduce battery requirements and reshape how buses share plugs.
+These findings highlight the importance of accounting for battery, DWC installation, and electricity costs when deciding whether to deploy DWC.
 }
 
 
-\KEYWORDS{wireless charging facility location, electric buses, two-stage stochastic optimization, integer L-shaped method}
+\KEYWORDS{dynamic wireless charging, infrastructure siting, electric buses, two-stage stochastic optimization, integer L-shaped method}
 
 \maketitle
 
@@ -76,12 +77,16 @@ In a matched comparison with plug-in charging alone, allowing wireless charging 
 \input{sections/05_experiments}
 \input{sections/06_conclusion}
 
-\FloatBarrier
+\clearpage
 \begin{APPENDICES}
 \renewcommand*{\theHsection}{appendix.\Alph{section}}
 \input{appendices/appendix_model_details}
-\FloatBarrier
+\input{appendices/appendix_repair_figure}
+\input{appendices/appendix_monotone_cut_proof}
+\input{appendices/appendix_scenario_visits}
+\input{appendices/appendix_algorithmic_analysis}
 \end{APPENDICES}
+\clearpage
 
 \bibliographystyle{informs2014}
 \bibliography{refs}

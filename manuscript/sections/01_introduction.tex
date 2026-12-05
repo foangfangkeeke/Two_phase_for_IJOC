@@ -4,120 +4,101 @@
 
 Buses traverse the same roads throughout the day, giving a single charging installation repeated opportunities to serve the fleet.
 Dynamic wireless charging (DWC) makes use of this regularity by supplying energy to buses while they are in motion.
-Charging during a trip can reduce the battery capacity a bus needs and save operating costs.
+It can complement existing plug-in charging stations and reduce the battery capacity a bus needs.
 Early deployments, including public bus service in Gumi, South Korea, have demonstrated the feasibility of charging buses in motion \citep{liu_robust_2017}.
-For a transit agency, the planning question is which road segments will remain valuable as the services that use them change.
+For a transit agency, the planning question is which road segments to equip with DWC, even when the service plan is uncertain.
 
-Consider two routes that approach a shared terminal along different roads.
-Under one timetable, their buses arrive far enough apart to use the same plug.
-Under another, their charging windows overlap and there is insufficient time to serve both before departure.
-Equipping a road segment on the first route can then allow its buses to reach the terminal with enough charge to continue, leaving the plug available for the second route.
-The second route benefits even though its buses never traverse the equipped segment.
-The same number of buses may pass over the segment under both timetables, yet the investment can be considerably more valuable under the second.
-Where to install DWC therefore depends on when and where buses would otherwise need to recharge.
+Consider two buses on different routes that visit the same existing plug-in charging station.
+Their charging windows overlap and there is insufficient time to serve both before departure.
+Equipping a segment on one route with DWC allows the bus on that route to receive energy outside the station.
+The bus may then arrive with enough charge to continue service, leaving a plug available for the other bus.
+Under another service plan, the two buses may have nonoverlapping charging windows and use the same plug at different times.
+This capacity benefit may therefore diminish, although the agency still incurs the DWC installation cost.
+Where to install DWC therefore depends on when and where buses would otherwise need to recharge under possible service plans.
 
 Previous studies have established the importance of linking DWC deployment to charging operations.
 \citet{li_planning_2024} jointly optimize deployment, battery capacities, and charging schedules for a given timetable.
 \citet{wang_reliable_2024} study how en-route charging can adapt to uncertain travel times and energy consumption after the layout and battery capacities have been selected.
 We ask how an agency should invest when the future service plan itself is uncertain.
-We formulate a two-stage stochastic program in which the agency selects a common set of road segments before the service plan is known.
+We formulate a two-stage stochastic program in which the agency selects a common set of road segments to equip with DWC before the service plan is known.
 Each scenario specifies a timetable and vehicle duties, where a duty is an ordered sequence of trips assigned to a bus.
 Once the service plan is known, the agency selects battery capacities by route and schedules charging over a representative day.
-The objective is to minimize installation cost plus expected battery and charging costs while supporting every modeled service plan.
+The objective is to minimize DWC installation cost plus expected battery and charging costs while supporting every modeled service plan.
 
 Evaluating candidate layouts at network scale presents a computational challenge.
-Jointly assigning buses to trips and scheduling their charging is difficult to solve to optimality even for a single timetable \citep{zhou_electric_2024}.
-A service day can contain hundreds or thousands of trips, and embedding full vehicle scheduling in the second stage would require solving such a problem across multiple scenarios as the search moves from one candidate layout to the next.
-This motivates a recourse formulation tailored to the investment decision.
+For a given layout, battery capacities and charging schedules must be optimized for each service-plan scenario.
+Each scenario problem is a large mixed-integer linear program (MILP) with discrete battery choices and plug-occupancy decisions, and shared plug-in capacity couples the routes.
+Repeating these evaluations across scenarios and candidate layouts can therefore be computationally expensive.
+This motivates a solution method tailored to the structure of the recourse problem.
+
+\subsection{Related Work}
+\subsubsection{Electric bus charging planning and scheduling.}
+\label{subsec:lit-wireless-bus}
+
+Electric bus charging studies link investment in charging infrastructure to the bus operations it must support \citep{perumal_review_2022}.
+For stationary charging, station locations and charger counts determine where buses can recharge and how many can do so simultaneously.
+Related models for electric vehicle users account for route choices and probabilistic waiting-time requirements in station location and sizing \citep{kinay_charging_2023}.
+DWC supplies energy while buses are in motion, allowing equipped road segments to supplement stationary charging.
+With existing plug-in chargers at depots and terminals, \citet{li_planning_2024} jointly optimize DWC deployment, route-level battery capacities, and charging schedules under a given timetable.
+
+Evaluating an infrastructure plan requires charging schedules that respect the available charging windows.
+Models with prescribed vehicle duties optimize charging times and durations within these windows \citep{abdelwahed_opportunity_2020}, whereas integrated vehicle and charging scheduling can also adjust trip assignments to accommodate charging \citep{zhou_electric_2024}.
+In either setting, when stations have limited numbers of plugs, charging schedules must also be coordinated across buses using the same station \citep{devos_capacitated_2024}.
+Schedules that are feasible for individual routes may therefore be infeasible when combined, because buses from different routes may need the same plugs at the same time.
+
+Charging infrastructure must also accommodate uncertainty in future operations.
+Existing studies consider uncertainty in charging demand \citep{bazarnovi_locating_2025}, travel times \citep{ji_deployment_2024,liu_balancing_2026}, and energy consumption \citep{constantinou_wireless_lanes}.
+Two-stage stochastic and robust formulations separate infrastructure investment from charging operations that adapt to uncertain conditions \citep{zhou_facility_2023,wang_reliable_2024}.
+When future service plans are uncertain, differences in scheduled trips and vehicle duties can change charging requirements as well as competition for plugs across routes.
+A common DWC layout must therefore support jointly feasible charging schedules under each modeled service plan.
+
+\subsubsection{Decomposition algorithms for stochastic integer programs.}
+\label{subsec:lit-stochastic-decomposition}
+
+For two-stage stochastic programs with integer recourse, the integer L-shaped (ILS) method constructs master cuts from integer recourse evaluations \citep{laporte_integer_1993}.
+Its computational burden arises from both weak master bounds and repeated integer subproblem solves \citep{rahmaniani_review_2017}.
+Related Benders formulations strengthen the master by retaining selected scenario models \citep{crainic_partial_2021,celik_twostep_2025} or moving selected recourse variables into it \citep{lai_strengthened_2025}.
+Both scenario retention and variable lifting can improve master bounds by incorporating more recourse information into the master problem.
+Valid inequalities derived from problem structure impose additional bounds without a recourse solve at each master solution \citep{li_scheduling_location_2022,baals_milk_runs_2026}.
+Even with a stronger master, integer decisions left in the subproblems can still make candidate evaluation expensive.
+
+Relaxations address the cost of recourse evaluation by providing cheaper bounds and cuts.
+For mixed-integer linear subproblems, LP relaxations provide dual cuts and can screen master candidates before integer recourse is solved \citep{angulo_improving_2016,satici_network_2026}.
+Relaxing coupling constraints can additionally separate decisions across scenarios or operating units, although the resulting solutions need not be jointly feasible.
+Two-phase methods use these relaxed problems for the initial search and then check or recover solutions under the original constraints.
+At a first-stage solution obtained from the relaxation, an integer recourse check can certify optimality if a feasible solution attains the relaxation bound \citep{calik_stations_2019}.
+Repair can also reconcile decisions across scenarios and restore integrality to construct feasible operating plans \citep{chen_integrated_2023}, although this recovery alone does not certify global optimality.
+
+Cut strengthening improves the master problem's representation of the original integer recourse problems.
+\citet{vanderlaan_converging_2024} derive scaled cuts from nonlinear scenario-level cuts to strengthen the approximation of expected recourse while keeping the master cuts linear.
+Where recourse monotonicity holds, bounds obtained at one master solution can also be transferred to comparable solutions \citep{parada_disaggregated_2024,lai_strengthened_2025}.
+Feasibility cuts have also been strengthened by identifying smaller sets of master decisions that certify subproblem infeasibility, thereby excluding more master solutions \citep{elci_stochastic_2022}.
+These studies exploit recourse approximations and structural properties to obtain tighter bounds or exclude larger sets of infeasible master solutions.
 
 \subsection{Objectives and Contributions}
-We study the stochastic dynamic wireless charging planning problem (S-DWCP) for electric bus networks and aim to determine where transit agencies should install dynamic wireless charging infrastructure when future bus service plans are uncertain.
-We seek a single investment plan that can support different timetables and vehicle duties, while allowing battery capacities and charging schedules to adapt to each service scenario.
-A central objective is to make this planning problem solvable at the scale of a bus network while accounting for competition among routes for shared terminal chargers.
-We also examine how much onboard battery capacity charging in motion can replace and how it shifts charging between daytime service and overnight layovers.
+We study the stochastic dynamic wireless charging planning problem (S-DWCP) for electric bus networks and aim to determine where transit agencies should install DWC when future bus service plans are uncertain.
 The major contributions are threefold:
 
 \begin{enumerate}
 
-\item We develop a duty-based recourse formulation for evaluating DWC layouts across future service plans.
-The formulation takes each scenario's vehicle duties as inputs and optimizes route-specific battery capacities and charging schedules.
-It preserves the timing of charging opportunities, the evolution of battery charge along each duty, and competition for plugs across routes.
-Fixing the duties removes the combinatorial trip-to-bus assignment decisions from every scenario while retaining the operational constraints that determine whether the planned service can be delivered.
-This makes it possible to evaluate a common layout across multiple scenarios at network scale.
+\item We formulate the S-DWCP as a two-stage stochastic model with duty-based recourse.
+The first stage selects a common DWC layout, and the second stage jointly optimizes route-level battery capacities and charging schedules for each service-plan scenario.
+Given the trip-to-bus assignments, we index each station visit by its duty and position within that duty, combining the bus, trip, and within-trip stop indices into one.
+The model tracks each bus's battery energy across successive trips and enforces shared plug-in capacity across routes.
 
-\item We develop an exact, repair-enhanced two-phase integer L-shaped method.
-For a fixed layout and set of battery capacities, the shared plug-in capacity constraints are the only constraints linking routes within a scenario.
-They also make binary plug-occupancy decisions necessary.
-Relaxing these constraints separates the routes and allows the occupancy variables to be replaced by bounds on the energy delivered at each stop.
-The first phase uses the resulting route-level linear programs to obtain valid lower bounds and cuts.
-The second phase restores shared capacity and binary occupancy to verify that the routes' charging schedules can be implemented simultaneously.
-A repair procedure exploits the monotonicity of operational feasibility to strengthen feasibility cuts.
-In experiments based on 28 Singapore bus routes, the method is the only one of five tested to reach a $1\%$ optimality gap on all nine main instances within two hours.
+\item To solve the problem, we derive an equivalent reformulation and develop an exact repair-enhanced two-phase integer L-shaped method (R-TPILS).
+We lift scenario-dependent battery selections into the master and strengthen it with energy-budget valid inequalities.
+With the layout and battery capacities fixed, Phase 1 relaxes shared plug-in capacity constraints and eliminates charger-occupancy variables, leaving independent route-level linear programs (LPs) for generating lower bounds and cuts.
+Phase 2 restores shared plug-in capacity constraints and evaluates candidate designs using the scenario MILPs.
+A repair procedure exploits monotonicity to strengthen feasibility cuts.
 
-\item We quantify how DWC changes the trade-off between onboard battery capacity and opportunities to recharge during service.
-In a matched comparison with plug-in charging alone, allowing DWC reduces mean battery capacity by about $23\%$ and shifts part of the energy supply from overnight charging to daytime operation.
-The comparison shows how investment in the road network can reduce both the battery capacity the fleet needs and its reliance on overnight charging.
-
+\item Numerical experiments on 28 bus routes in Singapore's Jurong area demonstrate the computational advantages of the proposed method.
+A planning case study shows how DWC reshapes charging behavior and affects battery capacity.
+Further sensitivity analyses examine how battery unit costs, DWC installation costs, and day-night electricity price differentials affect planning and charging decisions.
 \end{enumerate}
 
-\subsection{Related Works}
-\subsubsection{Electric bus charging planning and scheduling.}
-\label{subsec:lit-wireless-bus}
-
-Stationary charging studies evaluate facility locations and capacity together with the operations they support.
-For electric buses, \citet{zhou_facility_2023} use two-stage stochastic planning and simulate daily operations under uncertain travel times and battery degradation, while \citet{bazarnovi_locating_2025} account for travel, waiting, and charging time when locating and sizing stations under stochastic demand.
-For private electric vehicles, \citet{kinay_charging_2023} model congestion at charging stations through drivers' route choices and a probabilistic waiting-time requirement.
-In a bus network, contention for plugs depends on when scheduled buses reach a common terminal and how long they can stay there.
-
-Dynamic wireless charging (DWC) creates charging opportunities along the route itself.
-The closest reference for coordinating infrastructure and operations is \citet{li_planning_2024}, who jointly optimize DWC deployment, route-level battery capacities, and charging schedules for a given timetable with existing plug-in chargers.
-Under uncertainty, \citet{wang_reliable_2024} use two-stage robust optimization to commit DWC locations, installation lengths, and battery capacities before travel times and energy consumption are known, then adapt en-route charging.
-\citet{ji_deployment_2024} use chance constraints for DWC deployment along a bus route, and \citet{liu_balancing_2026} use simulation to evaluate dedicated bus lanes that support DWC under uncertain travel times.
-A project report by \citet{constantinou_wireless_lanes} describes a two-stage stochastic model for siting wireless charging lanes and sizing batteries under energy-consumption scenarios, with wireless and stationary charging evaluated as separate configurations.
-
-We consider uncertainty in future service plans, including both timetables and vehicle duties.
-A timetable change can increase the value of an equipped segment even when the same buses traverse it, because charging in motion can free terminal plugs for other routes whose layovers now overlap.
-Our model selects one DWC layout across scenarios and jointly adapts route-level battery capacities and schedules for in-motion and plug-in charging to each realized service plan.
-
-This planning problem also draws on electric bus scheduling.
-\citet{abdelwahed_opportunity_2020} schedule opportunity charging for prescribed duties under charger capacity limits.
-\citet{devos_capacitated_2024} jointly assign trips and plan charging at capacitated stations, using column generation and heuristics for integer solutions.
-For joint assignment and charging, \citet{zhou_electric_2024} develop an exact branch-and-price method for smaller instances and use a large-neighborhood search for larger ones.
-Extending joint scheduling to stochastic infrastructure planning would introduce trip assignment in every scenario.
-Our duty-based recourse takes the duties specified by each service plan as inputs and retains the trip sequence, battery state, and simultaneous plug occupancy that determine the feasibility and cost of serving those duties.
-
-\subsection{Decomposition algorithms for stochastic integer programs}
-\label{subsec:lit-stochastic-decomposition}
-
-The integer L-shaped method constructs cuts from integer recourse evaluations \citep{laporte_integer_1993}.
-\citet{angulo_improving_2016} use continuous relaxations to screen candidates before solving integer subproblems.
-Other exact methods exploit either general properties of mixed-integer recourse or the structure of a particular application.
-\citet{vanderlaan_converging_2024} establish convergent Benders cuts for two-stage mixed-integer recourse, while \citet{elci_stochastic_2022} derive analytic logic-based Benders cuts from the structure of stochastic scheduling subproblems.
-In a charging application, \citet{lai_strengthened_2025} strengthen the integer L-shaped formulation for a stochastic charging-service design problem.
-
-The closest algorithmic precedents use a relaxed problem to generate information before restoring integer operating decisions.
-\citet{calik_stations_2019} test whether the objective value of a partially relaxed facility-location problem can be attained with integer recourse.
-\citet{chen_integrated_2023} relax nonanticipativity and vehicle-flow integrality in a two-phase method, then recover integer operating solutions with a diving heuristic.
-Within each scenario of our model, once layout and battery capacities are fixed, relaxing shared plug-in capacity both separates routes and permits elimination of binary plug-occupancy variables.
-The resulting route-level linear programs generate bounds and cuts before we restore capacity and occupancy constraints to evaluate the original integer recourse.
-
-Monotonicity can extend the information gained from a recourse evaluation.
-\citet{parada_disaggregated_2024} exploit monotone recourse costs in stochastic vehicle routing.
-We exploit monotonicity of feasibility in both DWC availability and battery capacity.
-If an upgraded configuration remains infeasible, every configuration with a subset of its equipped segments and no larger route batteries can also be ruled out.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+The remainder of this paper is organized as follows.
+Section~\ref{sec:model} introduces the planning problem and presents the two-stage stochastic model.
+Section~\ref{sec:method} develops the equivalent reformulation and the proposed decomposition methods.
+Section~\ref{sec:experiments} reports the computational experiments and planning analyses.
+Finally, Section~\ref{sec:conclusion} concludes with the main findings and future research directions.

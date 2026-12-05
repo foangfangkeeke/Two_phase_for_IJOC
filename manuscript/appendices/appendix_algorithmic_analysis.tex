@@ -1,0 +1,137 @@
+\FloatBarrier
+\section{Algorithmic Analysis}
+\label{app:algorithmic-analysis}
+
+\subsection{Energy-budget screening}
+\label{subsec:vi-analysis}
+
+Table~\ref{tab:vi-ablation} compares Lifted-ILS with and without the energy-budget inequalities.
+With VI, Lifted-ILS completes its first iteration sooner and obtains a higher LB on both instances.
+The inequalities tighten the master problem by excluding low-cost candidates that lack enough energy to cover a duty.
+Every master candidate recorded in the no-VI runs violates at least one energy-budget inequality and would be excluded with VI enabled.
+On R12-F50, Lifted-ILS reaches the 1\% target with VI.
+The no-VI run ends at the time limit with no verified UB and an LB only slightly above the first LB with VI.
+On R28-F50, the first LB with VI already exceeds the terminal LB without VI.
+Both R28-F50 runs reach the time limit without a verified UB.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Lifted-ILS with and without energy-budget inequalities}
+\label{tab:vi-ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c rr rrr r@{}}
+\toprule
+ & & \multicolumn{2}{c}{First iteration} & \multicolumn{3}{c}{At termination} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Instance & VI & LB & Solver elapsed (s) & LB & UB & Wall time (s) & Candidates violating VI \\
+\midrule
+R12-F50 & $\checkmark$ & 2679.47 & 49.6  & 8193.16  & 8198.53 & 1237.1 & -- \\
+        & $\times$     & 1028.60 & 55.6  & 2743.81  & --      & TL     & 20/20 \\
+\midrule
+R28-F50 & $\checkmark$ & 5689.32 & 154.9 & 16934.43 & --      & TL     & -- \\
+        & $\times$     & 2070.52 & 334.7 & 5089.15  & --      & TL     & 4/4 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Lower-bound progress in Phase 1}
+\label{subsec:phase-one-analysis}
+
+Phase~1 is the same in TPILS and R-TPILS.
+It removes the shared plug-in capacity constraints and eliminates plug-occupancy variables, yielding independent route LPs that provide a valid lower bound for the original problem.
+Phase~2 inherits the lower bound and route cuts from this search.
+For each instance, let $UB^{\mathrm{ref}}$ denote the best verified UB achieved by any of the methods.
+We measure lower-bound progress at the end of each iteration using the retrospective gap $(UB^{\mathrm{ref}}-LB)/UB^{\mathrm{ref}}$.
+Table~\ref{tab:phase-one-grid} reports the iterations and time that Phase~1 and Lifted-ILS need to bring this gap to 1\% or less.
+It also gives the gap and time at the end of Phase~1.
+
+Phase~1 brings the lower bound within 1\% of the best verified UB on eight of the nine instances, taking at most five iterations and less than 12 seconds in each case.
+Lifted-ILS reaches the same threshold on six instances, all with at most 12 routes.
+R28-F20 is the only instance on which Phase~1 finishes above the threshold, with a retrospective gap of 1.18\%.
+Phase~1 meets its relaxation tolerance on this instance, leaving Phase~2 to narrow the optimality gap for the original problem.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Lower-bound progress on S5-C4 instances}
+\label{tab:phase-one-grid}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\shortstack{Phase 1 to 1\%\\retrospective gap}} & \multicolumn{2}{c}{End of Phase 1} & \multicolumn{2}{c}{\shortstack{Lifted-ILS to 1\%\\retrospective gap}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Instance & Iterations & Time (s) & Retrospective gap (\%) & Total time (s) & Iterations & Time (s) \\
+\midrule
+R3-F10  & 2  & 0.8  & 0.00          & 0.8   & 2   & 2.8 \\
+R3-F20  & 2  & 0.9  & 0.00          & 0.9   & 2   & 3.0 \\
+R3-F50  & 2  & 0.9  & 0.00          & 1.0   & 2   & 3.3 \\
+\midrule
+R12-F10 & 4  & 5.0  & $<0.01$       & 5.3   & 13  & 368.9 \\
+R12-F20 & 5  & 6.5  & $<0.01$       & 7.4   & 657 & 1375.7 \\
+R12-F50 & 5  & 7.4  & $<0.01$       & 12.2  & 101 & 1229.5 \\
+\midrule
+R28-F10 & 4  & 10.2 & 0.63          & 11.0  & --  & -- \\
+R28-F20 & -- & --   & \textbf{1.18} & 11.8  & --  & -- \\
+R28-F50 & 4  & 11.9 & 0.30          & 210.4 & --  & -- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Feasibility and lower bounds in Phase 2}
+\label{subsec:phase-two-analysis}
+
+Phase~1 quickly tightens the lower bound by relaxing shared plug-in capacity and evaluating routes independently.
+Phase~2 must coordinate their competing demands for shared plugs, seeking designs that support feasible charging schedules in every scenario while further closing the optimality gap.
+Table~\ref{tab:repair-comparison} compares TPILS and R-TPILS on eight R28 instances to assess the combined effect of repair and strengthened monotone cuts.
+Both methods use the same Phase~1 procedure and enter Phase~2 with the same lower bound and route cuts.
+
+R-TPILS obtains a verified feasible solution on all eight instances and reaches the 1\% gap target on six.
+TPILS obtains verified feasible solutions on two instances and reaches the target on both.
+On R28-S5-F10-C4, R-TPILS finds a verified feasible solution earlier, in its first Phase~2 iteration.
+Although R-TPILS completes fewer Phase~2 iterations (two versus four), it spends 20.0\% of Phase~2 on repair and reaches the target later.
+With S5 and F50 fixed, reducing shared plug capacity from C4 to C2 leaves Phase~2 with fewer jointly feasible charging schedules and a larger gap to close from the same Phase~1 lower bound.
+R-TPILS reaches the target at C3 and returns a verified feasible solution at C2 with a final gap of about 7.2\%.
+With C4 fixed, R-TPILS continues to obtain verified UBs as the number of scenarios increases from 10 to 40.
+Over these instances, the share of Phase~2 time spent on repair rises from 27.6\% to 37.6\%, and S40 finishes slightly above the target gap at 1.080\%.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Comparison of TPILS and R-TPILS on R28 diagnostic and extension instances}
+\label{tab:repair-comparison}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l rr rr rr@{}}
+\toprule
+& \multicolumn{2}{c}{TPILS} & \multicolumn{4}{c}{R-TPILS} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Instance & First feasible (s) & Time/status & First feasible (s) & Time/status & Repair (s) & Phase 2 share (\%) \\
+\midrule
+S5-F10-C4  & 329.2 & 330.4 & 272.4   & 397.5          & 77.2   & 20.0 \\
+S5-F20-C4  & --    & TL    & 239.9   & 767.6          & 175.1  & 23.2 \\
+S5-F50-C4  & 253.5 & 254.8 & 252.7   & 254.1          & 0.0    & 0.0 \\
+S5-F50-C3  & --    & TL    & 580.2   & 3047.5         & 1035.1 & 36.5 \\
+S5-F50-C2  & --    & TL    & 757.8   & TL (7.156\%)  & 310.6  & 4.4 \\
+S10-F50-C4 & --    & TL    & 574.1   & 866.6          & 229.8  & 27.6 \\
+S20-F50-C4 & --    & TL    & 1760.6  & 2965.8         & 650.4  & 34.4 \\
+S40-F50-C4 & --    & TL    & 4010.5  & TL (1.080\%)  & 2125.1 & 37.6 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Figure~\ref{fig:repair-phase2} compares the bounds and changes between successive master solutions for TPILS and R-TPILS on R28-S5-F50-C3.
+Panel~(a) measures elapsed time from each method's entry into Phase~2.
+Repair yields a verified incumbent for R-TPILS by the end of the first iteration, whereas TPILS reaches the time limit without an incumbent.
+The time spent on repair delays the next master solve, and R-TPILS initially trails TPILS in lower-bound progress.
+When R-TPILS reaches the target, its LB is 0.154\% higher than that of TPILS at the same elapsed time, and TPILS remains below this level even at the time limit.
+A trial that adds DWC links or increases battery capacity can anchor a stronger monotone cut if the trial is still infeasible.
+Panel~(b) shows how many DWC installation and route--scenario battery choices change between consecutive master solutions.
+The median is 26 for R-TPILS, more than twice the median of 12 for TPILS.
+
+\begin{figure}[!htbp]
+  \FIGURE
+    {\includegraphics[width=\linewidth]{figures/ch05/phase2-c3.pdf}}
+    {Phase 2 bounds and master-solution changes on R28-S5-F50-C3.\label{fig:repair-phase2}}
+    {}
+\end{figure}
+
+\FloatBarrier

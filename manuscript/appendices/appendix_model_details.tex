@@ -2,66 +2,43 @@
 \section{Model Notation}
 \label{app:model-details}
 
-Duty, visit, and traversal indices refer to scenario-specific occurrences; quantities indexed by these events omit the scenario index.
-
 \begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.0}
-\caption{Sets and parameters}
+\caption{Key notation for the two-stage model}
 \label{tab:notation}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
 \toprule
 \textbf{Symbol} & \textbf{Description} \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Sets and indices}} \\
-$\Omega,\omega$ & Service-plan scenarios and scenario index \\
-$\mathcal S,\mathcal L$ & Stations and directed links, indexed by $s$ and $l$ \\
-$\mathcal C,\mathcal L^{\mathrm D}$ & Stations with existing plug-in chargers and candidate DWC links, indexed by $c$ and $l$ \\
-$\mathcal R,\mathcal K$ & Routes and battery-capacity options, indexed by $r$ and $k$ \\
-$\mathcal M_{\omega,r}$ & Duties on route $r$ in scenario $\omega$, indexed by $m$; each duty corresponds to one bus \\
+$\mathcal C,\mathcal L^{\mathrm D}$ & Existing plug-in stations and candidate DWC links \\
+$\mathcal M_{\omega,r}$ & Duties on route $r$ in scenario $\omega$, one per bus \\
 $\mathcal V,\mathcal A$ & Station-visit and link-traversal events across service plans \\
-$\mathcal V_{\omega,r},\mathcal V^{\mathrm P}_{\omega,r}$ & Visits on route $r$ in scenario $\omega$ and the subset eligible for plug-in charging, indexed by $v$ \\
-$\mathcal A_{\omega,r},\mathcal A^{\mathrm D}_{\omega,r}$ & Traversals on route $r$ in scenario $\omega$ and the subset on candidate DWC links, indexed by $a=(v,v')$ \\
-$\mathcal T_\omega,\mathcal T_v$ & Relevant time slots in scenario $\omega$ and available charging slots for visit $v$, indexed by $\tau$ \\
+$\mathcal V_m,\mathcal V_m^{\mathrm P}$ & Visits of duty $m$ and those eligible for plug-in charging at terminals \\
+$\mathcal A_m,\mathcal A_m^{\mathrm D}$ & Traversals of duty $m$ and those on candidate DWC links \\
+$\mathcal T_\omega,\mathcal T_v$ & Equal-length slots of the operating day in scenario $\omega$ and the subset available for plug-in charging during visit $v$ \\
+$s(v),\ell(a)$ & Physical station of visit $v$ and physical link of traversal $a$ \\
+$v_m^0,v_m^N$ & First and last station visits of duty $m$ \\
 \addlinespace
 \multicolumn{2}{@{}l}{\textit{Parameters}} \\
 $p_\omega$ & Probability of scenario $\omega$ \\
-$c_l^{\mathrm D},c^{\mathrm{bat}}$ & DWC installation cost on link $l$ per representative day and battery capacity cost per kWh per representative day \\
-$c^{\mathrm{day}},c^{\mathrm{night}}$ & Daytime and overnight electricity prices \\
-$\beta_k$ & Battery capacity represented by option $k$ \\
-$d_a,d_m^0,d_m^N$ & Energy consumption during traversal $a$, from the depot to the first visit of duty $m$, and from its last visit to the depot, respectively \\
-$N_c$ & Number of existing plug-in chargers at station $c$ \\
-$\bar q^{\mathrm P},\bar q_a^{\mathrm D}$ & Maximum grid-side energy per occupied plug-in slot and during DWC traversal $a$ \\
-$\eta^{\mathrm P},\eta^{\mathrm D}$ & Plug-in and DWC charging efficiencies \\
+$c_l^{\mathrm D},c^{\mathrm{bat}}$ & DWC installation cost on link $l$ and battery capacity cost per kWh, both per representative day \\
+$c^{\mathrm{day}},c^{\mathrm{night}}$ & Daytime and overnight electricity prices per kWh \\
+$\beta_k$ & Capacity of battery option $k$ (kWh) \\
+$d_a,d_m^0,d_m^N$ & Driving energy for traversal $a$ and for travel from and to the depot on duty $m$ (kWh) \\
+$N_c$ & Number of existing plugs at station $c$ \\
+$\bar q^{\mathrm P},\bar q_a^{\mathrm D}$ & Maximum grid-side energy per occupied plug-in slot and per traversal $a$ of a candidate DWC link (kWh) \\
+$\eta^{\mathrm P},\eta^{\mathrm D}$ & Efficiencies for plug-in charging (at terminals and overnight) and DWC \\
 $\underline\rho,\overline\rho$ & Minimum and maximum state-of-charge fractions \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.0}
-\caption{Functions and decision variables}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
-\toprule
-\textbf{Symbol} & \textbf{Description} \\
-\midrule
-\multicolumn{2}{@{}l}{\textit{Functions and derived quantities}} \\
-$s(v),\ell(a)$ & Physical station of visit $v$ and physical link of traversal $a$ \\
-$v_m^0,v_m^N$ & First and last station visits of duty $m$ \\
-$B_{\omega,r}$ & Selected battery capacity for route $r$ in scenario $\omega$ \\
 \addlinespace
-\multicolumn{2}{@{}l}{\textit{Decision variables}} \\
-$w_l$ & Binary DWC installation decision for candidate link $l$ \\
-$u_\omega$ & Second-stage decision vector $(z_\omega,x_\omega,y_\omega)$ for battery selection, charger occupancy, charging amounts, and battery energy states \\
-$z_{\omega,r,k}$ & Binary decision indicating whether route $r$ uses battery option $k$ in scenario $\omega$ \\
-$x_{v\tau}$ & Binary decision indicating whether visit $v$ occupies a plug-in charger in slot $\tau$ \\
-$q_v^{\mathrm P},q_a^{\mathrm D},q_m^{\mathrm N}$ & Grid-side plug-in, DWC, and overnight charging energy for visit $v$, traversal $a$, and duty $m$, respectively \\
-$e_v^{\mathrm{arr}},e_v^{\mathrm{dep}}$ & Battery energy levels upon arrival at and departure from visit $v$ \\
+\multicolumn{2}{@{}l}{\textit{Decisions and energy states}} \\
+$w_l,z_{\omega,r,k},x_{v\tau}$ & Binary decisions for DWC installation, route battery selection, and plug occupancy \\
+$B_{\omega,r}$ & Selected battery capacity for route $r$ in scenario $\omega$ (kWh) \\
+$q_v^{\mathrm P},q_a^{\mathrm D},q_m^{\mathrm N}$ & Grid-side energy for plug-in charging at visit $v$, DWC on traversal $a$, and overnight charging after duty $m$ (kWh) \\
+$e_v^{\mathrm{arr}},e_v^{\mathrm{dep}}$ & Arrival and departure battery energy for visit $v$ (kWh) \\
 \bottomrule
 \end{tabular}
 \end{table}

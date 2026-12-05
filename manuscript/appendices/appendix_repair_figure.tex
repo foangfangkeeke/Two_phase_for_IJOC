@@ -1,0 +1,23 @@
+\clearpage
+\section{Repair Search}
+\label{app:repair-figure}
+
+The search first tests one-level battery upgrades and then tests DWC installations on additional candidate links from the resulting anchor.
+Battery upgrades are listed in ascending order of incremental cost, and the remaining links in ascending order of DWC installation cost.
+A prefix of length $h$ contains the $h$ lowest-cost entries in the corresponding list.
+For each list of remaining additions, the search tests the full list first.
+If that trial is feasible, it successively halves the prefix length, rounding down, until it finds an infeasible trial or the prefix becomes empty.
+
+Figure~\ref{fig:repair-search-example} traces the battery and DWC trials that lead to a stronger feasibility cut for one scenario.
+Upgrading each eligible route's battery by one level gives a feasible trial (point~1).
+Keeping the cheaper half gives an infeasible anchor (point~2).
+Starting from point~2, equipping all remaining candidate links with DWC gives another feasible trial (point~3).
+Adding the cheaper half gives the strengthened cut anchor (point~4).
+The lighter shading shows the additional configurations excluded by the cut.
+
+\begin{figure}[!htbp]
+    \FIGURE
+    {\includegraphics[width=.80\linewidth]{figures/ch04/repair-search.pdf}}
+    {An example of repair search and cut strengthening in one scenario.\label{fig:repair-search-example}}
+    {}
+\end{figure}

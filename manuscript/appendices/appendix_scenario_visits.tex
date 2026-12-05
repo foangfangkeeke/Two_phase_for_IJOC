@@ -1,0 +1,19 @@
+\FloatBarrier
+\section{Service Scenarios and Station Visits}
+\label{app:scenario-visits}
+
+We construct alternative service plans by adding or removing trips from the base timetable across the network, on routes associated with a plug-in station, or on individual routes.
+Additional departures are inserted into gaps in the timetable, while retained departures are spread across the day when trips are removed.
+For each timetable, we process trips on each route in departure order and assign compatible consecutive trips to vehicles, allowing time for transfers and turnaround.
+We extend the earliest available compatible duty when possible and start a new duty otherwise, obtaining the vehicle duties and active fleet for each scenario.
+
+Figure~\ref{fig:station-visits} compares the scheduled visits to the five existing plug-in stations across the R28-S40 service plans.
+The changes in visits vary across stations and scenarios, affecting the opportunities for routes to compete for shared plugs.
+Total visits range from 2,491 to 3,309 per scenario, compared with 2,763 in the base plan; Bt Batok and Jurong East have the two highest visit counts in every plan.
+
+\begin{figure}[!htbp]
+  \FIGURE
+    {\includegraphics[width=.60\linewidth]{figures/supplement/station-visits.pdf}}
+    {Changes in scheduled visits to five existing plug-in stations across service plans.\label{fig:station-visits}}
+    {Cells show differences from the base plan for R28-S40. Scenario~1 is the base plan.}
+\end{figure}
