@@ -262,9 +262,6 @@ def draw_zoom_and_changes(tpils, repair, changes):
     fig.text(10 / WIDTH, 122.5 / height, "Objective value", rotation=90, **label)
     fig.text(179.5 / WIDTH, 21 / height, "Phase 2 wall-clock time (s)", **label)
     fig.text(395 / WIDTH, 21 / height, "Changed decisions", **label)
-    fig.text(53 / WIDTH, 7.5 / height,
-             f"LBs are best bounds to date. Markers show LB gains ≥ {MIN_LB_GAIN:g}. TPILS found no incumbent.",
-             ha="left", va="center", fontsize=8.5)
 
     handles, labels = bounds.get_legend_handles_labels()
     fig.legend(handles, labels, ncols=3, loc="center",
@@ -291,7 +288,7 @@ def main():
         filename = "chapter5_c3_global_bounds.pdf"
     output = args.output or Path(__file__).with_name(filename)
 
-    sys.path.insert(0, str(args.source_root / "manuscript/figures"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     import chapter5_progress as source
 
     logs = args.source_root / "experiments/final_2026-11-07/logs"

@@ -119,7 +119,7 @@ baseline = series["battery"][Decimal(1)]
 assert all(points[Decimal(1)] == baseline for points in series.values())
 print("Paired levels:", {key: len(values) for key, values in series.items()})
 print("New levels:", new_points)
-print("Baseline battery savings and net added facility/electricity cost:", *baseline)
+print("Baseline battery savings and net added DWC installation and electricity costs:", *baseline)
 
 ink, navy, rust = "#20324A", "#244F77", "#9C4527"
 grid, axis = "#DCE5ED", "#A4B3C0"
@@ -142,7 +142,7 @@ style = {
     "axes.spines.right": False,
     "pdf.fonttype": 42,
 }
-panel_labels = ("(a)", "(b)", "(c)")
+panel_labels = ("(a) Battery cost", "(b) DWC installation cost", "(c) Day–night price spread")
 amounts = [float(amount) for group in series.values() for point in group.values() for amount in point]
 upper = max(3180, max(amounts) * 1.07)
 lower = min(0, min(amounts) * 1.07)
@@ -156,7 +156,7 @@ with mpl.rc_context(style):
         points = sorted(cases.items())
         levels = [int(factor * 100) for factor, costs in points]
         savings, added = zip(*(tuple(map(float, costs)) for _, costs in points), strict=True)
-        ax.text(.01, 1.025, panel_label, transform=ax.transAxes, fontsize=8.8)
+        ax.set_title(panel_label, fontsize=8.1, pad=7)
         ax.set(xticks=[0, 50, 100, 150, 200], xlim=(-7, 207), ylim=(lower, upper), yticks=ticks)
         ax.tick_params(axis="both", length=0, pad=4)
         ax.set_axisbelow(True)
@@ -164,21 +164,29 @@ with mpl.rc_context(style):
         ax.axvline(100, color="#D3DEE7", linewidth=.65, zorder=1)
         ax.axhline(0, color=axis, linewidth=.55, zorder=2)
         ax.plot(levels, savings, color=navy, linewidth=1.15, marker="o", markersize=3.65,
-                markerfacecolor="white", markeredgewidth=.85, label="Battery cost savings",
+                markerfacecolor="white", markeredgewidth=.85, label="Battery savings",
                 clip_on=False, zorder=4)
         ax.plot(levels, added, color=rust, linewidth=1.15, linestyle=(0, (3.2, 2.1)), marker="s",
-                markersize=3.5, markeredgewidth=.65, label="Net added facility and electricity costs",
+                markersize=3.5, markeredgewidth=.65, label="Additional costs",
                 clip_on=False, zorder=3)
 
-    axes[0].set_ylabel("Cost difference (USD/day)", labelpad=6)
+    reference = float(series["battery"][Decimal("1.5")][0]) / 1.5
+    axes[0].plot([0, 200], [0, reference * 2], color="#688348", linewidth=1.0,
+                 linestyle=(0, (1.5, 2)), label="Fixed capacity difference at 150%", zorder=2)
+    axes[0].annotate("Minimum battery size\nwith DWC installed", xy=(150, float(series["battery"][Decimal("1.5")][0])), xytext=(3, 4050),
+                     fontsize=6.7, color=ink, ha="left", va="top",
+                     arrowprops={"arrowstyle": "->", "color": ink, "lw": .7})
+
+    axes[0].set_ylabel("Cost difference\n(USD/representative day)", labelpad=6)
     axes[0].yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.55, .985), ncol=2,
-               frameon=False, handlelength=2.35, columnspacing=1.8, fontsize=8.25)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.55, .985), ncol=3,
+               frameon=False, handlelength=2.35, columnspacing=1.8, fontsize=7.2)
     fig.text(.551, .044, "Parameter level (% of baseline)", va="bottom", ha="center", fontsize=8.8)
     fig.savefig(args.output, facecolor="white", metadata={
-        "Title": "Battery cost savings and net added facility and electricity costs",
+        "Title": "Battery cost savings and net additional DWC installation and electricity costs",
         "Subject": "R28-S5-F50-C4 matched feasible solutions at completed parameter levels",
         "CreationDate": None,
     })
     plt.close(fig)
+
