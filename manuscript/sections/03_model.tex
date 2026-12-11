@@ -16,7 +16,8 @@ Figure~\ref{fig:daily-duty-operation} shows how trips, transfers, and charging f
 The bus leaves the depot at its upper state-of-charge limit.
 It can receive energy while traversing a link equipped with DWC and can use a plug during an eligible terminal layover.
 An equipped link can charge several buses simultaneously, including buses on different routes.
-At a plug-in station, buses with overlapping charging windows compete for a limited number of plugs.
+At a terminal, buses whose charging windows overlap compete for the same plugs.
+The number of buses charging there at any time cannot exceed the number of available plugs.
 After its last trip, the bus returns to the depot, where overnight charging restores its battery to the upper state-of-charge limit.
 We assume sufficient depot charging capacity for overnight replenishment.
 
@@ -29,12 +30,11 @@ We assume sufficient depot charging capacity for overnight replenishment.
 
 We consider alternative service plans for a single planning period.
 Each plan specifies the scheduled trips and vehicle duties for each route.
-The physical network, routes, and plug counts at existing plug-in stations are common to all service plans.
-Figure~\ref{fig:two-stage-decisions} separates the choice of a common DWC layout from the decisions made for each service plan.
-The agency selects the links to equip before the service plan is known.
-Once the service plan is known, the agency selects one battery capacity for all buses on each route and schedules charging for a representative operating day.
-Differences in duties can change how much energy a bus must carry between charging opportunities and which buses compete for plugs at the same terminal.
-The objective is to minimize DWC installation cost plus expected battery and charging costs while supporting every modeled service plan.
+Changes in the duties can alter the energy a bus must carry between charging opportunities, while changes in the timetable can alter which routes compete for plugs at the same terminal.
+As shown in Figure~\ref{fig:two-stage-decisions}, the agency first selects the links to equip before the service plan is known.
+Once the service plan is established, it selects one battery size for all buses on each route and schedules charging for a representative operating day.
+The service plan and the selected battery sizes remain fixed throughout the planning period.
+The agency seeks a common DWC layout that can support every modeled service plan and minimizes installation cost plus expected battery and charging costs.
 
 \begin{figure}[!htbp]
     \FIGURE
@@ -160,7 +160,7 @@ The DWC energy bound $\bar q_a^{\mathrm D}$ is the maximum grid-side energy that
 For each visit $v$, $e_v^{\mathrm{arr}}$ and $e_v^{\mathrm{dep}}$ denote the battery energy levels on arrival and departure, respectively.
 For duty $m$, $v_m^0$ and $v_m^N$ denote its first and last station visits, and $d_m^0$ and $d_m^N$ denote the energy consumed traveling from and to the depot, respectively.
 These two energy requirements and the consumption $d_a$ on each traversal $a$ are given and independent of battery capacity.
-The efficiencies $\eta^{\mathrm P},\eta^{\mathrm D}\in(0,1]$ convert grid-side energy to battery energy for plug-in charging (at terminals and overnight) and DWC, respectively.
+The efficiencies $\eta^{\mathrm P}$ and $\eta^{\mathrm D}$ convert grid-side energy to battery energy for plug-in charging (at terminals and overnight) and DWC, respectively.
 The charging and energy variables in $y_\omega$ are nonnegative.
 The remaining operating constraints for duty $m$ are
 \begingroup

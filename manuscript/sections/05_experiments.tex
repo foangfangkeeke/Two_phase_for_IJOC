@@ -28,7 +28,7 @@ Appendix~\ref{app:scenario-visits} describes how we construct vehicle duties and
 The main comparison combines the nested R3, R12, and R28 route sets with the F10, F20, and F50 DWC candidate sets, yielding nine S5-C4 instances with five equally likely scenarios each.
 Each run uses at most 12 threads and is subject to a soft wall-clock limit of 7,200 seconds.
 The target relative optimality gap for the original problem is 1\%.
-The two-phase methods apply this target in Phase~2 and use a relative gap tolerance of $10^{-4}$ for the Phase~1 relaxation.
+The two-phase methods apply this target in Phase~2 and use a gap of $10^{-4}$ for the Phase~1.
 We compare the proposed R-TPILS with two baselines, the extensive form (EF) and Nat-ILS, and two ablation variants, Lifted-ILS and TPILS.
 Relative to Nat-ILS, Lifted-ILS moves scenario-dependent battery choices into the master and adds the energy-budget VI.
 TPILS then adds the two-phase framework, and R-TPILS further adds repair-enhanced monotone feasibility cuts.
@@ -106,16 +106,12 @@ A dash indicates that no finite bound was reported.}
 \end{table}
 
 Table~\ref{tab:main-performance} compares the bounds and solution times of the five methods on the nine S5-C4 instances.
-The performance gap between the two-phase methods and the remaining methods widens as the route set grows.
-All five methods converge on R3, with Lifted-ILS, TPILS, and R-TPILS finishing sooner than EF and Nat-ILS.
-On R12, EF reaches the memory limit on F50, and Nat-ILS times out on all three instances with a verified feasible solution in each.
-Pairing each Nat-ILS lower bound with the lowest UB reported for the same instance still leaves a gap above 1\%.
-Lifted-ILS reaches the target on all three instances in 374--1,417 seconds, compared with 13--22 seconds for the two-phase methods.
-
-On R28, only the two-phase methods return verified feasible solutions within the limit.
-EF reaches the memory limit, and Nat-ILS and Lifted-ILS time out without a verified UB.
-R-TPILS converges on all nine main instances and TPILS on eight.
-On R28-F20, TPILS finishes with a higher LB than R-TPILS but finds no verified feasible solution.
+All five methods converge on R3, with Lifted-ILS and the two-phase methods finishing sooner than EF and Nat-ILS.
+On R12, EF reaches the memory limit on F50, and Nat-ILS times out on all three instances.
+Lifted-ILS converges on all three, although EF is faster on F10 and F20.
+Both two-phase methods also converge on all three R12 instances, taking 13--22 seconds compared with 374--1,417 seconds for Lifted-ILS.
+On all three R28 instances, Nat-ILS is still solving a scenario subproblem when the time limit is reached, while Lifted-ILS improves the lower bound but finds no verified feasible solution.
+R-TPILS converges on all three instances, whereas TPILS converges on F10 and F50 but finds no verified feasible solution for F20.
 
 The main comparison holds the scenario count and the number of plugs per station fixed.
 Adding scenarios requires a common DWC layout to support more service plans, and fewer plugs tighten the shared capacity constraints that couple charging schedules across routes within a scenario.
@@ -127,10 +123,10 @@ Appendix~\ref{app:algorithmic-analysis} reports these comparisons and examines t
 \label{subsec:planning-implications}
 
 Table~\ref{tab:dwc-planning-costs} compares costs with DWC installed and with no DWC installed for R28-S5-F50-C4.
-The plan with DWC installed costs about 4.1\% less per representative day, chiefly because the fleet spends less on batteries.
+The plan with DWC installed costs about 4.1\% less per day, chiefly because the fleet spends less on batteries.
 Average battery capacity per bus is 23\% lower.
 With less usable energy on board, buses have a shorter range between charges and need more frequent opportunities to recharge during service.
-Some charging therefore shifts from overnight to daytime hours, when electricity is more expensive.
+Some charging therefore shifts from overnight to daytime, when electricity is more expensive.
 This shift adds 644.21~USD per representative day to the fleet's electricity bill, more than the cost of the DWC installation.
 
 \begin{table}[!htbp]
@@ -164,9 +160,9 @@ Panel~(a) shows consistently higher average plug occupancy with DWC installed ac
 The station also spends more of the afternoon and evening with all four plugs in use.
 Panel~(b) shows how much grid energy each route could draw per bus-day from its plug-in and DWC charging windows.
 Panel~(c) compares the mean battery capacity per bus with and without DWC installed.
-Eight of the nine routes serving Jurong East gain access to in-motion charging.
+Eight of the nine routes serving Jurong East gain access to DWC.
 Mean battery capacity falls on seven of these routes, while Route~333 retains the minimum battery size of 50~kWh.
-Route~49 has no access to in-motion charging, yet its mean battery capacity also falls, from 360 to 300~kWh.
+Route~49 has no access to DWC charging, yet its mean battery capacity also falls, from 360 to 300~kWh.
 
 With the charging schedules of the other routes fixed at their values with no DWC installed, the remaining plug time is insufficient for Route~49 to operate with 300~kWh batteries.
 With DWC installed, buses on equipped routes receive extra energy while traveling and may arrive at the station with enough charge and no need for plug-in charging, leaving a plug available for Route~49 and other routes.
@@ -192,7 +188,7 @@ Other buses use an idle plug from 13:43 to 13:45, and together these changes kee
 The preceding comparison shows that DWC reduces battery costs while increasing DWC installation and electricity costs.
 We next examine how this trade-off changes with the battery unit cost, DWC installation cost, and day--night electricity price spread, using R28-S5-F50-C4 as an example.
 Each factor is varied separately in increments of 25 percentage points, with 100\% representing its baseline value.
-For the electricity price spread, daytime and overnight prices are adjusted equally around their fixed average, so that 0\% corresponds to equal prices.
+For the electricity price difference, daytime and overnight prices are adjusted equally around their fixed average, so that 0\% corresponds to equal prices.
 Figure~\ref{fig:planning-cost-sensitivity} compares battery cost savings with additional costs, comprising the increases in DWC installation and electricity costs.
 Subtracting the additional costs from the battery cost savings gives the net saving from DWC.
 
@@ -215,10 +211,9 @@ At 150\%, the DWC plan reaches the minimum average battery capacity attainable w
 At higher unit costs, the selected DWC layout and battery capacities remain unchanged, and the additional costs stay nearly stable.
 Battery cost savings then increase approximately linearly with the unit cost.
 
-Panels (b) and (c) of Figure~\ref{fig:planning-cost-sensitivity} show that higher DWC installation costs and a wider day--night price spread both reduce the net saving from DWC.
+Panels (b) and (c) of Figure~\ref{fig:planning-cost-sensitivity} show that higher DWC installation costs and a wider electricity price difference both reduce the net saving from DWC.
 In response to higher installation costs, the plan equips fewer links and relies more on battery capacity, reducing battery cost savings.
 The smaller layout also offsets part of the increase in unit installation costs, so the additional costs fluctuate rather than rise consistently.
 A wider price spread similarly makes the shift toward daytime charging more expensive, encouraging the use of larger batteries and reducing reliance on charging during service.
-Although both cost components fluctuate as the plans adjust, the gap between battery savings and additional costs narrows across the tested levels in both experiments, reducing the net savings from DWC.
 
 \FloatBarrier

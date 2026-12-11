@@ -60,8 +60,8 @@ Even with prescribed duties, shared charger capacity makes each scenario subprob
 We develop a repair-enhanced two-phase integer L-shaped method (R-TPILS) with an equivalent reformulation.
 With the layout and battery capacities fixed, relaxing shared charger capacity separates the routes and allows binary charger-occupancy variables to be eliminated.
 The first phase uses the resulting linear programs to generate bounds and cuts.
-The second phase restores the capacity and occupancy constraints and uses repair to strengthen feasibility cuts.
-On instances derived from 28 Singapore bus routes, R-TPILS is the only one of five tested to converge on all nine main instances and finds verified feasible solutions on challenging instances where other methods find none.
+The second phase restores the capacity and occupancy constraints and uses repair to strengthen monotone feasibility cuts.
+On instances derived from 28 Singapore bus routes, R-TPILS is the only one of five methods to converge on all nine main instances within two hours and finds verified feasible solutions on challenging instances.
 The planning results show that DWC can reduce battery requirements and reshape how buses share plugs.
 These findings highlight the importance of accounting for battery, DWC installation, and electricity costs when deciding whether to deploy DWC.
 }
@@ -77,6 +77,9 @@ These findings highlight the importance of accounting for battery, DWC installat
 \input{sections/05_experiments}
 \input{sections/06_conclusion}
 
+\bibliographystyle{informs2014}
+\bibliography{refs}
+
 \clearpage
 \begin{APPENDICES}
 \renewcommand*{\theHsection}{appendix.\Alph{section}}
@@ -86,9 +89,5 @@ These findings highlight the importance of accounting for battery, DWC installat
 \input{appendices/appendix_scenario_visits}
 \input{appendices/appendix_algorithmic_analysis}
 \end{APPENDICES}
-\clearpage
-
-\bibliographystyle{informs2014}
-\bibliography{refs}
 
 \end{document}

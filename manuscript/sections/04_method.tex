@@ -48,8 +48,7 @@ For fixed $(w,z_\omega)$, the operational subproblem is
  &\eqref{eq:plugin-charge-limit}\text{--}\eqref{eq:x-domain},\quad
   \eqref{eq:dwc-charge-limit}\text{--}\eqref{eq:overnight-charge-balance},
  &&r\in\mathcal R,\ m\in\mathcal M_{\omega,r},\\
- &\eqref{eq:plugin-capacity},
- &&c\in\mathcal C,\ \tau\in\mathcal T_\omega.
+ &\eqref{eq:plugin-capacity}.
 \end{aligned}
 \label{eq:operational-recourse}
 \end{equation}
@@ -172,7 +171,7 @@ Its value satisfies $\sum_{r\in\mathcal R}\widehat Q_{\omega,r}\le Q_\omega^{\ma
 Following \citet{yin_integrated_2022}, we use optimal RSP dual solutions to generate optimality cuts for the master.
 If any RSP is infeasible, TPILS adds feasibility cuts as in Phase~1 and returns to the master (Figure~\ref{fig:two-phase-framework}).
 When all RSPs are feasible, we solve the exact scenario MILPs for the current master design.
-For a scenario MILP that meets the prescribed MIP gap tolerance, we use the solver's lower bound to generate an integer L-shaped optimality cut \citep{laporte_integer_1993}.
+If a scenario MILP is found feasible and the solver's lower bound on $Q_\omega(w^*,z_\omega^*)$ exceeds $\theta_\omega^*$, we add an integer L-shaped optimality cut based on that bound \citep{laporte_integer_1993}.
 A scenario MILP certified infeasible yields a no-good feasibility cut.
 If we obtain an integer-feasible schedule in every scenario, the evaluated cost of the master design gives an upper bound.
 TPILS terminates when the relative gap between the best upper bound and the restricted-master lower bound is at most $\varepsilon_2$.
@@ -181,8 +180,7 @@ TPILS terminates when the relative gap between the best upper bound and the rest
 \label{subsec:resource-monotonicity}
 
 R-TPILS extends TPILS with repair-enhanced monotone feasibility cuts.
-The repair search can also yield feasible designs.
-When the exact subproblem for scenario $\omega$ certifies $(w^*,z_\omega^*)$ as infeasible, TPILS adds the following pointwise no-good feasibility cut \citep{elci_stochastic_2022}:
+When the exact subproblem for scenario $\omega$ certifies $(w^*,z_\omega^*)$ as infeasible, TPILS adds the following pointwise feasibility cut \citep{elci_stochastic_2022}:
 \begin{equation}
  D_\omega(w,z_\omega;w^*,z_\omega^*)=
  \sum_{l\in\mathcal L^{\mathrm D}:w_l^*=0}w_l
