@@ -54,8 +54,10 @@ def route_means():
     return np.asarray(means).T
 
 
-def panel_title(axis, title):
-    axis.set_title(title, loc="left", fontsize=9, fontweight="semibold", pad=5)
+def panel_caption(axis, title, offset):
+    axis.annotate(title, xy=(.5, 0), xycoords="axes fraction",
+                  xytext=(0, -offset), textcoords="offset points",
+                  ha="center", va="top", fontsize=9)
 
 
 def station_and_routes():
@@ -67,7 +69,7 @@ def station_and_routes():
     occ = fig.add_axes([.105, .661, .86, .247])
     opp = fig.add_axes([.105, .106, .411, .366])
     bat = fig.add_axes([.606, .106, .359, .366], sharey=opp)
-    panel_title(occ, "(a) Plug occupancy at Jurong East")
+    panel_caption(occ, "(a) Plug occupancy at Jurong East", 27)
     for series, (label, color, marker, face) in zip(mean_occupancy, PLAN_MARKS):
         occ.plot(bins, series, color=color, marker=marker, markerfacecolor=face,
                  markersize=2.9, markeredgewidth=.65, linewidth=1.12,
@@ -79,8 +81,9 @@ def station_and_routes():
     occ.grid(axis="y")
     occ.legend(loc="lower center", ncol=2, bbox_to_anchor=(.5, .11), borderaxespad=0)
 
-    panel_title(opp, "(b) Charging opportunities")
-    panel_title(bat, "(c) Battery capacity")
+    # Align both captions below the left panel's legend.
+    panel_caption(opp, "(b) Potential charging energy", 42)
+    panel_caption(bat, "(c) Battery capacity", 42)
     rows = np.arange(len(ROUTES))
     for axis in (opp, bat):
         for i in (ROUTES.index("49"), ROUTES.index("333")):
@@ -94,7 +97,9 @@ def station_and_routes():
     bat.tick_params(labelleft=False)
     opp.set_ylabel("Bus route")
     opp.barh(rows, plug, height=.52, color="#aec3d2", label="Plug-in")
-    opp.barh(rows, dwc, left=plug, height=.52, facecolor="#ac7452", edgecolor="white",
+    positive_dwc = dwc > 0
+    opp.barh(rows[positive_dwc], dwc[positive_dwc], left=plug[positive_dwc],
+             height=.52, facecolor="#ac7452", edgecolor="white",
              hatch="////", linewidth=0, label="DWC")
     opp.set(xlim=(0, 465), xticks=range(0, 401, 100), xlabel="Potential grid-side kWh per bus-day")
     opp.legend(loc="upper center", ncol=2, bbox_to_anchor=(.5, -.26), borderaxespad=0)

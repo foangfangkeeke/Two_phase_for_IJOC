@@ -142,7 +142,7 @@ style = {
     "axes.spines.right": False,
     "pdf.fonttype": 42,
 }
-panel_labels = ("(a) Battery cost", "(b) DWC installation cost", "(c) Day–night price spread")
+panel_labels = ("(a) Battery unit cost", "(b) DWC installation cost", "(c) Electricity price difference")
 amounts = [float(amount) for group in series.values() for point in group.values() for amount in point]
 upper = max(3180, max(amounts) * 1.07)
 lower = min(0, min(amounts) * 1.07)
@@ -150,13 +150,14 @@ lo_tick = int(lower / 1000) * 1000
 ticks = range(lo_tick, int(upper / 1000) * 1000 + 1, 1000)
 with mpl.rc_context(style):
     fig, axes = plt.subplots(1, 3, sharex=True, sharey=True, figsize=(6.5, 2.67))
-    fig.subplots_adjust(left=.124, right=.977, top=.765, bottom=.217, wspace=.16)
+    fig.subplots_adjust(left=.124, right=.977, top=.85, bottom=.302, wspace=.16)
 
     for ax, panel_label, cases in zip(axes, panel_labels, series.values(), strict=True):
         points = sorted(cases.items())
         levels = [int(factor * 100) for factor, costs in points]
         savings, added = zip(*(tuple(map(float, costs)) for _, costs in points), strict=True)
-        ax.set_title(panel_label, fontsize=8.1, pad=7)
+        fig.text(ax.get_position().x0 + ax.get_position().width / 2, .055,
+                 panel_label, ha="center", va="bottom", fontsize=8.1)
         ax.set(xticks=[0, 50, 100, 150, 200], xlim=(-7, 207), ylim=(lower, upper), yticks=ticks)
         ax.tick_params(axis="both", length=0, pad=4)
         ax.set_axisbelow(True)
@@ -182,7 +183,7 @@ with mpl.rc_context(style):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.55, .985), ncol=3,
                frameon=False, handlelength=2.35, columnspacing=1.8, fontsize=7.2)
-    fig.text(.551, .044, "Parameter level (% of baseline)", va="bottom", ha="center", fontsize=8.8)
+    fig.text(.551, .145, "Parameter level (% of baseline)", va="bottom", ha="center", fontsize=8.8)
     fig.savefig(args.output, facecolor="white", metadata={
         "Title": "Battery cost savings and net additional DWC installation and electricity costs",
         "Subject": "R28-S5-F50-C4 matched feasible solutions at completed parameter levels",

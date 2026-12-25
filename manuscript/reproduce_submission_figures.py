@@ -1,4 +1,4 @@
-"""Generate the 10 approved vector figures from the inputs tracked on main."""
+"""Reproduce the nine plots and include the supplied introductory figure."""
 
 import argparse
 from pathlib import Path
@@ -14,7 +14,6 @@ DEFAULT_OUTPUT = ROOT / "outputs/submission_figures"
 
 DIAGRAMS = {
     "ch03/duty-chain": "duty_chain_redraw",
-    "ch03/two-stage-decisions": "two_stage_decisions_redraw",
     "ch04/two-phase-framework": "two_phase_framework_redraw",
     "ch04/repair-search": "repair_search_example_redraw",
     "supplement/station-visits": "chapter5_station_visits_heatmap",
@@ -90,11 +89,13 @@ def reproduce(stage):
     plot("plot_jurong_planning", "--output-dir", result / "ch05")
     assemble(stage, "network-map", result / "ch05/network-map.pdf")
     figures = sorted(result.rglob("*.pdf"))
-    if len(figures) != 10:
-        raise ValueError(f"Expected 10 submission figures, got {len(figures)}")
+    if len(figures) != 9:
+        raise ValueError(f"Expected 9 vector figures, got {len(figures)}")
     for path in figures:
         verify_vector(path)
         print(path.relative_to(result))
+    # Figure 1 contains a photograph and is supplied as a finished PDF.
+    shutil.copyfile(ROOT / "manuscript/figures/DWC_intro.pdf", result / "DWC_intro.pdf")
     return result
 
 
@@ -106,7 +107,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="submission-figures-", dir=output.parent) as directory:
         shutil.copytree(reproduce(Path(directory)), output, dirs_exist_ok=True)
-    print(f"Verified 10 vector figures in {output}")
+    print(f"Verified 9 vector figures and included DWC_intro.pdf in {output}")
 
 
 if __name__ == "__main__":

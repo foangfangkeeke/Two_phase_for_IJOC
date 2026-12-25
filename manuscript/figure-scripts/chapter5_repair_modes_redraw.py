@@ -141,8 +141,9 @@ def plot_components(ax, run):
          (0, 22), align="right")
 
 
-def style_panel(ax, title):
-    ax.set_title(title, loc="left", pad=6)
+def style_panel(ax, title=None):
+    if title:
+        ax.set_title(title, loc="left", pad=6)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=GRID, linewidth=0.55)
     ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
@@ -223,9 +224,9 @@ def draw(tpils, repair, changes, *, bounds_only=False):
 def draw_zoom_and_changes(tpils, repair, changes):
     height = 238
     fig = plt.figure(figsize=(WIDTH / 72, height / 72))
-    bounds = fig.add_axes((53 / WIDTH, 45 / height, 253 / WIDTH, 155 / height))
-    distribution = fig.add_axes((343 / WIDTH, 45 / height, 104 / WIDTH, 155 / height))
-    style_panel(bounds, "(a) Bounds on R28-S5-F50-C3")
+    bounds = fig.add_axes((53 / WIDTH, 58 / height, 253 / WIDTH, 155 / height))
+    distribution = fig.add_axes((343 / WIDTH, 58 / height, 104 / WIDTH, 155 / height))
+    style_panel(bounds)
     plot_bounds(bounds, tpils, repair)
     mark_lb_improvements(bounds.lines[:2])
     bounds.set(xlim=(-90, 7190), ylim=(17355, 19130), xticks=(0, 2000, 4000, 6000, 7000),
@@ -234,7 +235,6 @@ def draw_zoom_and_changes(tpils, repair, changes):
 
     time_start, time_end = 2000, 3000
     lb_min, lb_max = 17605, 17727
-    bounds.axvspan(time_start, time_end, facecolor="#eef3f6", linewidth=0, zorder=0.7)
     zoom = bounds.inset_axes((0.48, 0.47, 0.48, 0.41))
     for original in bounds.lines[:2]:
         zoom.step(*original.get_xydata().T, where="post", color=original.get_color(),
@@ -251,17 +251,21 @@ def draw_zoom_and_changes(tpils, repair, changes):
     for spine in zoom.spines.values():
         spine.set(visible=True, color="#8d9ca6", linewidth=0.48)
 
+    bounds.indicate_inset_zoom(zoom, edgecolor="#667985", linewidth=0.75, alpha=1)
     plot_changes(distribution, *changes, box_width=0.19, median_size=8.5)
-    distribution.set_title("(b) Master-solution changes", loc="left", x=-18 / 104, pad=6)
     distribution.set_xlabel("")
     distribution.tick_params(axis="both", labelsize=8.6)
     for label, color in zip(distribution.get_yticklabels(), (TPILS, R_TPILS), strict=True):
         label.set_color(color)
 
     label = {"fontsize": 9.7, "ha": "center", "va": "center"}
-    fig.text(10 / WIDTH, 122.5 / height, "Objective value", rotation=90, **label)
-    fig.text(179.5 / WIDTH, 21 / height, "Phase 2 wall-clock time (s)", **label)
-    fig.text(395 / WIDTH, 21 / height, "Changed decisions", **label)
+    fig.text(10 / WIDTH, 135.5 / height, "Objective value", rotation=90, **label)
+    for center, xlabel, caption in (
+        (179.5, "Phase 2 wall-clock time (s)", "(a) Phase 2 bounds"),
+        (395, "Changed decisions", "(b) Master-solution changes"),
+    ):
+        fig.text(center / WIDTH, 34 / height, xlabel, **label)
+        fig.text(center / WIDTH, 13 / height, caption, ha="center", va="center", fontsize=10.2)
 
     handles, labels = bounds.get_legend_handles_labels()
     fig.legend(handles, labels, ncols=3, loc="center",

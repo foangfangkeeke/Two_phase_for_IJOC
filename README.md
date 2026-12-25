@@ -3,8 +3,24 @@
 ## 论文实验图复现
 
 当前实验与出图分支为 `main`，论文撰写分支为 `paper-writing-dwc`。
-在仓库根目录运行 `python manuscript/reproduce_submission_figures.py`，可生成定稿版 13 张矢量图。
+在仓库根目录运行 `python manuscript/reproduce_submission_figures.py`，可生成 9 张矢量图，并复制含照片的引言图。
 绘图依赖、图与数据的对应关系及求解入口见 [定稿复现说明](manuscript/REPRODUCE_SUBMISSION.md)。
+
+## 固定排班与重新排班对比（Table 3，S1-C4）
+
+[对比结果](experiments/evsp_2026-12-25/comparison.csv)和[逐线路下界](experiments/evsp_2026-12-25/H_by_route.csv)对应 3、12、28 条线路与 10、20、50 条候选道路的九种组合。每组使用 `data/R*_N5_data/base` 的基础时刻表，每站 4 个插头。[原始记录](experiments/evsp_2026-12-25/runs.zip)保留每次求解的 COPT 日志和完整解，超时未获可行解时仅附结果记录。
+
+在仓库根目录运行 `python -B scripts/evsp/verify_table3.py` 可用 Python 3.10+ 重放已有方案、核对上下界并输出损失区间，无需求解器。各模型保留各自的下界。可行方案的成本可作为同一网络下候选集相同或更大的联合模型的上界，固定布局模型还要求所选道路相同。
+
+如需重新求解，在已配置的 Release Ninja 目录运行 `cmake --build out/build/x64-ninja --target evsp_zero timetable`。在仓库根目录运行 `out/timetable.exe` 生成 `H.csv` 和 `H_by_route.csv`。下例重跑一组实验，输出目录须为新目录。
+
+```powershell
+out/evsp_zero.exe 3 10 ea outputs/R3-F10
+out/evsp_zero.exe 3 10 fixed outputs/R3-F10
+out/evsp_zero.exe 3 10 full outputs/R3-F10
+```
+
+`ea` 固定排班，`fixed` 固定 EA 布局，`full` 联合优化。后两者都使用 EA 成本上限，不传入初始解。三者均使用 COPT 8.0.7、12 线程、7200 秒时限，绝对和相对目标间隙均为 0。限时算例再次求解时上下界可能变化。
 
 ## 当前结果
 

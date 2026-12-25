@@ -46,3 +46,20 @@ add_custom_command(TARGET wireless POST_BUILD
         "${COPT_HOME}/bin/copt_cpp.dll"
         "$<TARGET_FILE_DIR:wireless>"
 )
+
+# Table 3 and EC.6 are independent of the default wireless target.
+add_executable(evsp_zero EXCLUDE_FROM_ALL src/evsp/main.cpp)
+add_executable(timetable EXCLUDE_FROM_ALL src/evsp/timetable.cpp)
+set_target_properties(evsp_zero timetable PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/out")
+if(MSVC)
+    target_compile_options(evsp_zero PRIVATE /permissive-)
+    target_compile_options(timetable PRIVATE /permissive-)
+endif()
+target_compile_definitions(evsp_zero PRIVATE EVSP_ZERO_GAP)
+target_include_directories(evsp_zero PRIVATE "${COPT_HOME}/include")
+target_link_libraries(evsp_zero PRIVATE "${COPT_HOME}/lib/copt.lib")
+add_custom_command(TARGET evsp_zero POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${COPT_HOME}/bin/copt.dll" "$<TARGET_FILE_DIR:evsp_zero>"
+)

@@ -1,6 +1,6 @@
 # 论文定稿插图与实验复现
 
-此工作流位于 `main`，生成论文分支 `paper-writing-dwc` 使用的 10 张矢量图。
+此工作流位于 `main`，为论文分支 `paper-writing-dwc` 生成 9 张矢量图，并附上含照片的引言图。
 图的 LaTeX 标题、Note 和正文引用随论文维护。
 
 ## 出图
@@ -16,11 +16,12 @@ python manuscript/reproduce_submission_figures.py
 ```
 
 默认输出到 `outputs/submission_figures/`，也可用 `--output-dir` 指定目录。
-入口核验每个 PDF 的页数、矢量内容和字体嵌入。路网图按论文分支采用的尺寸裁切，底图署名随论文 Note 排版。出图使用归档求解结果，无需 COPT。
+入口核验生成图的页数、矢量内容和字体嵌入。引言图直接复制原 PDF。出图使用归档求解结果，无需 COPT。
 
 | 输出目录 | 图 | 脚本和来源 |
 | --- | --- | --- |
-| `ch03` | 任务链、两阶段决策 | `figure-scripts/*_redraw.py` 内的图示定义 |
+| 根目录 | 动态无线充电示意图 | [DWC_intro.pdf](figures/DWC_intro.pdf) |
+| `ch03` | 任务链 | `figure-scripts/duty_chain_redraw.py` |
 | `ch04` | 两阶段流程、修复搜索 | `figure-scripts/*_redraw.py` 内的图示定义 |
 | `ch05` | 路网地图 | `chapter5_network_map_busrouter.py`，[地图数据](data/figure_inputs/) |
 | `ch05` | Phase 2 的 C3 进展 | `chapter5_repair_modes_redraw.py`，归档的 Full、L2P 日志 |
