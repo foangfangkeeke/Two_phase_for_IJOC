@@ -7,11 +7,11 @@
 
 需要 Python 3.10+、Times New Roman、TeX Live 的 `pdflatex`（含
 `extarticle` 和 `newtxtext`），以及 PATH 上的 `pdfinfo`、`pdfimages` 和
-`pdffonts`。请使用完整克隆，脚本从仓库中已归档的固定提交读取部分调度和成本表。
+`pdffonts`。定稿图的输入均从当前目录树读取，无需访问其他提交或分支。
 
 ```powershell
 python -m pip install -r manuscript/requirements-figures.txt
-python scripts/analysis/run_sensitivity_extension.py verify
+python -B scripts/verify_paper.py
 python manuscript/reproduce_submission_figures.py
 ```
 
@@ -28,6 +28,8 @@ python manuscript/reproduce_submission_figures.py
 | `ch05` | Jurong East 占桩、充电机会与电池、局部重分配 | `plot_jurong_planning.py`，[占桩和调度数据](data/figure_inputs/)，[固定方案审计](../experiments/section53_2026-11-09/) |
 | `ch05` | 成本敏感性 | `plot_cost_sensitivity.py`，Section 5.3、电价实验和[补跑归档](../experiments/sensitivity_extension_2026-11-26/) |
 | `supplement` | 五站点、40 场景访问变化热图 | `chapter5_station_visits_heatmap.py`，R28-S40 访问计数表 |
+
+Jurong East 的平均占用图使用五个场景中每半小时的占桩分钟数。15 分钟示例采用两种方案各自的分钟记录。两个 JSON 快照、原始时刻表和固定方案汇总足以复画图中数据。固定方案日志只记录能量与机会汇总，不包含所有车辆的全天逐分钟调度。分别重求运营方案时，等价的充电时序可能不同。
 
 原第 5 章数据出图和算法、计划审计入口仍可用于历史核查，见
 [历史第 5 章复现说明](REPRODUCE_FIGURES.md)。

@@ -26,7 +26,9 @@ def read_run(archive, n, f, mode):
     require(abs(lower - job["lower"]) < 1e-6, f"{key}: logged bound")
     if math.isfinite(incumbent):
         require(abs(incumbent - job["objective"]) < 1e-6, f"{key}: logged cost")
-        require(len(job["routes"]) == n and audit(job)["valid"], f"{key}: schedule")
+        replay = audit(job)
+        require(len(job["routes"]) == n and replay["valid"], f"{key}: schedule")
+        job["replayed_costs"] = replay["costs"]
     else:
         require(job["status"] == 8 and job["objective"] is None and mode != "ea", key)
     return job
@@ -41,16 +43,35 @@ def interval(lo, hi):
     return f"[{math.floor(lo*100 + 1e-8)/100:.2f}, {math.ceil(hi*100 - 1e-8)/100:.2f}]"
 
 
+def check_source(row, prefix, job, plans, upper, layout=None):
+    source = row[prefix + "_source"]
+    native = row[prefix + "_native_UB"]
+    plan = plans[source]
+    require(abs(plan["objective"] - upper) < 1e-6, f"{source}: borrowed cost")
+    if layout is not None:
+        require(facility_set(plan["facilities"]) == layout, f"{source}: different layout")
+    if job["objective"] is None:
+        require(not native, f"{source}: unexpected native bound")
+    else:
+        require(abs(float(native) - job["objective"]) < 1e-6, f"{source}: native bound")
+    key = row["case"] + "/" + job["mode"]
+    return "" if source == key else "*"
+
+
 def main():
     with (DATA / "comparison.csv").open(encoding="utf-8-sig") as stream:
-        rows = {r["case"]: r for r in csv.DictReader(stream)}
+        records = list(csv.DictReader(stream))
+    rows = {r["case"]: r for r in records}
+    require(len(rows) == len(records) == 9, "Expected nine unique S1 cases")
     bounds = defaultdict(dict)
     with (DATA / "H_by_route.csv").open(encoding="utf-8-sig") as stream:
         for r in csv.DictReader(stream):
             require(r["route"] not in bounds[r["case"]], "Duplicate route")
             bounds[r["case"]][r["route"]] = float(r["H_r"])
 
-    print("Case     Total (%)       Layout (%)      EC.6 UB (%)")
+    require(rows.keys() == bounds.keys(), "Unexpected capacity bound cases")
+    print("Table 3 | EA LB UB | EVSP LB UB | Integrated LB UB | Total (%) | Layout (%) | EC.6 UB (%)")
+    savings = []
     with ZipFile(DATA / "runs.zip") as archive:
         for n in (3, 12, 28):
             plans = {}
@@ -84,8 +105,20 @@ def main():
                               Layout_lo_pct=retained[0], Layout_hi_pct=retained[1])
                 for field, value in values.items():
                     require(abs(value - float(row[field])) < 1e-6, f"{case}: {field}")
-                print(f"{case:<9}{interval(*total):<16}{interval(*retained):<16}"
+                fs = check_source(row, "EVSP", fixed, plans, fu, layout)
+                ins = check_source(row, "INT", full, plans, iu)
+                require(abs(u - fu - float(row["Savings_vs_EA"])) < 1e-6, f"{case}: savings")
+                require(row["EVSP_below_EA_LB"] == str(fu < ea["lower"] - 1e-6), case)
+                print(f"{case:<8} | {ea['lower']:.2f} {u:.2f} | {fixed['lower']:.2f} {fu:.2f}{fs} | "
+                      f"{il:.2f} {iu:.2f}{ins} | {interval(*total)} | {interval(*retained)} | "
                       f"{math.ceil(analytical*100 - 1e-8)/100:.2f}")
+                if u - fu > 1e-6:
+                    a = ea["replayed_costs"]
+                    b = plans[row["EVSP_source"]]["replayed_costs"]
+                    savings.append((case, u - fu, a["batteries"] - b["batteries"]))
+    print("* Upper bound from another run. EVSP savings (USD/day):")
+    for case, amount, battery in savings:
+        print(f"{case}: {amount:.2f} total, {battery:.2f} batteries, {amount-battery:.2f} electricity")
 
 
 if __name__ == "__main__":

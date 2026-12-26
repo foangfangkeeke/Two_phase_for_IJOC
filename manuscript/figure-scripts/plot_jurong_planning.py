@@ -4,7 +4,6 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from subprocess import check_output
 
 import matplotlib
 matplotlib.use("Agg")
@@ -15,8 +14,8 @@ import numpy as np
 
 MANUSCRIPT = Path(__file__).resolve().parents[1]
 OUTPUT = MANUSCRIPT / "figures/ch05"
-INPUTS = "235ca54:manuscript/data/figure_inputs/"
-AUDIT = "cd6bcbd:experiments/section53_2026-11-09/exports/"
+INPUTS = MANUSCRIPT / "data/figure_inputs"
+AUDIT = MANUSCRIPT.parent / "experiments/section53_2026-11-09/exports"
 ROUTES = ("41", "49", "66", "98", "98M", "183", "333", "334", "335")
 PLANS = ("C4_noDWC_EF", "C4_DWC")
 INK, BLUE, RUST = "#243549", "#264e76", "#9b4729"
@@ -24,8 +23,8 @@ GREEN, GRAY, LIGHT = "#477967", "#c4cfd8", "#dce4e9"
 PLAN_MARKS = (("No DWC installed", BLUE, "o", "white"), ("DWC installed", RUST, "s", RUST))
 
 
-def archived(blob):
-    return check_output(["git", "show", blob], cwd=MANUSCRIPT, encoding="utf-8-sig")
+def archived(path):
+    return path.read_text(encoding="utf-8-sig")
 
 
 def clock(minute):
@@ -33,9 +32,9 @@ def clock(minute):
 
 
 def route_means():
-    records = csv.DictReader(archived(AUDIT + "baseline_routes.csv").splitlines())
+    records = csv.DictReader(archived(AUDIT / "baseline_routes.csv").splitlines())
     rows = {(r["route"], r["scenario"], r["run_id"]): r for r in records}
-    config = archived("cd6bcbd:data/R28_N5_data/globalCfg.txt").splitlines()
+    config = archived(MANUSCRIPT.parent / "data/R28_N5_data/globalCfg.txt").splitlines()
     rates = config[config.index("# chargeRate") + 1].split(",")
     plug_rate, dwc_rate = float(rates[0]), float(rates[2])
     means = []
@@ -61,7 +60,7 @@ def panel_caption(axis, title, offset):
 
 
 def station_and_routes():
-    minutes = np.asarray(json.loads(archived(INPUTS + "jurong-occupancy-bins.json")))
+    minutes = np.asarray(json.loads(archived(INPUTS / "jurong-occupancy-bins.json")))
     bins = np.arange(300, 1560, 30)
     mean_occupancy = minutes.reshape(5, 2, len(bins)).mean(axis=0) / 30
     plug, dwc, battery_off, battery_on = route_means()
@@ -120,7 +119,7 @@ def station_and_routes():
 
 
 def plug_timeline():
-    example = json.loads(archived(INPUTS + "jurong-reallocation.json"))["example"]
+    example = json.loads(archived(INPUTS / "jurong-reallocation.json"))["example"]
     first, last = example["timeline"]
     start, end = example["swap"]
     edges = np.arange(first, last + 1)

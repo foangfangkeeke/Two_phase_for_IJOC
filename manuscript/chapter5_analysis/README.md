@@ -79,7 +79,7 @@ The actual repository is `https://github.com/foangfangkeeke/Two_phase_for_IJOC`;
 
 ## Planning solution reconciliation
 
-Section 5.4 retains the local exported C4 solution pair and no-DWC C3 EF solution; these supply solution values, never local performance times. `python manuscript/chapter5_local_solution/verify_r28.py` reproduces the C4 cost and route-energy comparison.
+For the published Table 4, run `python -B scripts/analysis/check_planning.py` at the repository root. The historical local solution exports and their original comparisons predate the final planning archive.
 
 On 2026-11-07, all 24 R28 dataset files in `../Lifted-Two-Phase-support/2026-11-08-cleanup/repair-worktree/` matched the final package's case hashes byte for byte. Ignoring line endings, `git diff d030988 c29cdc5 -- src/model` changes only the EF stopping-gap configuration; the original objective and constraints are unchanged. The final C3 R-TPILS bounds and cost decomposition reproduce those already used in the planning comparison. The C3 DWC savings therefore remain 549.44–841.93 USD/day, with an incumbent difference of 671.92 USD/day. They do not establish a monotone capacity-substitution trend because the C3 and C4 intervals overlap.
 

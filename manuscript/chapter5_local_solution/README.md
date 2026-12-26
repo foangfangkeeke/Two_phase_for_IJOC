@@ -1,4 +1,11 @@
-# Chapter 5 matched planning solutions
+# Historical local solution exports
+
+These preliminary CSVs are separate from the published planning comparison.
+Use [the planning replay](../../scripts/analysis/check_planning.py) for Table 4.
+The nine local trial logs mentioned below are preserved in the Git history at
+`21ea31a:manuscript/chapter5_local_solution/`.
+
+## Original experiment notes
 
 These files support Section 5.3's matched planning comparisons for R12-N5-F50-C4 and R28-N5-F50-C4. They are **solution values only**; this computer is not the target performance machine. Do not use the local logs for runtime, algorithm gap trajectories, or method comparisons in Sections 5.1–5.2.
 

@@ -1,5 +1,29 @@
 # 无线充电实验
 
+## 从归档复核论文数值
+
+使用 Python 3.10+，在本分支根目录运行以下命令。第一条安装复现依赖。第二条核对输入、原始日志、可行方案和结果表，输出正文与附录的数值，不调用求解器。第三条生成定稿插图，另需[绘图环境](manuscript/REPRODUCE_SUBMISSION.md)。
+
+```powershell
+python -m pip install -r manuscript/requirements-figures.txt
+python -B scripts/verify_paper.py
+python -B manuscript/reproduce_submission_figures.py
+```
+
+编译下文的 `timetable` 后，运行 `python -B scripts/verify_paper.py --ec6` 可从时刻表重算 S1、S5 的 18 组解析上界，并与归档逐项对照。默认命令使用 S1 已归档的逐线路下界。
+
+### 论文数字的来源
+
+| 内容 | 原始记录与口径 |
+|---|---|
+| Table 1、EC.3 | [输入核验](scripts/analysis/check_inputs.py)检查五种方法的设置、50 份时刻表中的车辆任务、五站点访问量和停站时间。 |
+| Table 2、算法附录 | [57 次运行](experiments/final_2026-11-07/log_index.json)覆盖 65 个结果位置。表中总时间取控制器的 `actual_wall_seconds`，迭代与阶段时间取求解日志。归档中 `N` 对应论文的场景数 `S`，`lifted-two-phase` 和 `full` 分别对应 TPILS 和 R-TPILS。 |
+| Table 3、EC.6 | [27 次独立运行](experiments/evsp_2026-12-25/runs.zip)中，19 次返回方案，8 次借用其他运行的可行上界并标星。EVSP 目录中的 `full` 表示 Integrated。上下界按原精度计算后显示。 |
+| Table 4 | 无 DWC 的 [EF 上界](experiments/section53_2026-11-09/logs/optimization/C4_noDWC_EF.log)及[相同成本的分项](experiments/section53_2026-11-09/logs/plan_audit/C4_noDWC_EF.log)对应 18,230.86。安装 DWC 后使用与 Table 2 相同的 [R-TPILS 原始解](experiments/final_2026-11-07/logs/R28-N5-F50-C4_full.log)及末条 `Incumbent cost distribution`，对应 17,478.57。 |
+| 固定方案与敏感性 | [规划存档](experiments/section53_2026-11-09/manifest.json)另含固定方案后重算运营的日志。其 17,478.38 用于复核运营和收紧可行上界，与 Table 4 分开列出。敏感性图复用基准日志并按相同参数配对。电池单价为 25% 时，未安装设施的较优方案同时适用于两种模型。 |
+
+所有正式求解日志保存在 `experiments/`，同一运行只存一份。算法 57 份、规划与固定方案复核 30 份、分时电价 12 份、敏感性补跑 20 份、EVSP 27 份，共 146 份。启动路径和空的标准错误输出不计入求解日志。复核脚本检查哈希、日志重复、求解状态、解的可行性及各表数据来源。限时求解的终止界、用时和并列可行解在重跑时可能不同。
+
 ## 论文实验图复现
 
 当前实验与出图分支为 `main`，论文撰写分支为 `paper-writing-dwc`。
@@ -35,7 +59,7 @@ out/evsp_zero.exe 3 10 full outputs/R3-F10
 
 `ea` 固定排班，`fixed` 固定 EA 布局，`full` 联合优化。后两者都使用 EA 成本上限，不传入初始解。三者均使用 COPT 8.0.7、12 线程、7200 秒时限，绝对和相对目标间隙均为 0。限时算例再次求解时上下界可能变化。
 
-## 当前结果
+## 主算法与消融实验归档
 
 [全量结果表](experiments/final_2026-11-07/results.md) | [两行表头 HTML](experiments/final_2026-11-07/results.html) | [逐项日志索引](experiments/final_2026-11-07/analysis/log_index.md)
 
@@ -54,7 +78,7 @@ out/evsp_zero.exe 3 10 full outputs/R3-F10
 
 ## 代码和用例
 
-当前工作区的 `src/` 与提交 `83d3156`、[Section 5.3 源码快照](experiments/section53_2026-11-09/versions/ef_audit/source_snapshot.zip) 一致。该版本的 [EF／固定方案审计 exe](experiments/section53_2026-11-09/versions/ef_audit/wireless.exe) 用于 Section 5.3 的 EF 和审计记录，以及电价实验的 EF 和审计记录。
+除新增的 `src/evsp/` 外，主算法的 `src/` 与提交 `83d3156`、[Section 5.3 源码快照](experiments/section53_2026-11-09/versions/ef_audit/source_snapshot.zip) 一致。该版本的 [EF／固定方案审计 exe](experiments/section53_2026-11-09/versions/ef_audit/wireless.exe) 用于 Section 5.3 的 EF 和审计记录，以及电价实验的 EF 和审计记录。
 
 主表、VI 和 R28 Full／L2P 的日志按 [版本索引](experiments/final_2026-11-07/versions.json) 分别对应 `7d932b9` 或 `c29cdc5` 的归档源码与 exe。Section 5.3 和电价实验的 Full 记录使用 [c29cdc5 exe](experiments/final_2026-11-07/versions/c29cdc5/wireless.exe)。复现具体结果时，以各包的清单、日志和归档版本为准。
 

@@ -1,4 +1,6 @@
-# 论文插图与 LaTeX 排版
+# 历史插图与 LaTeX 排版
+
+当前 10 张图请使用[定稿图复现说明](REPRODUCE_SUBMISSION.md)。以下记录对应早期稿件。
 
 ## 投稿用 PDF
 

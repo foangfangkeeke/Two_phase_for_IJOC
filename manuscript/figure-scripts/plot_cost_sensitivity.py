@@ -3,27 +3,25 @@ import csv
 from decimal import Decimal
 import io
 from pathlib import Path
-import subprocess
 
 import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
 
-revision = "0997910dd4779af5f3738e9df67991fc96ebd15e"
+EXPERIMENTS = Path(__file__).resolve().parents[2] / "experiments"
 invest = "section53_2026-11-09"
 tariffs = "tariff_spread_2026-11-10"
 parser = argparse.ArgumentParser(description="Plot matched-incumbent cost sensitivity.")
 parser.add_argument("--batch-dir", type=Path,
-                    default=Path(__file__).resolve().parents[2] / "experiments/sensitivity_extension_2026-11-26",
+                    default=EXPERIMENTS / "sensitivity_extension_2026-11-26",
                     help="Supplemental run directory containing paired-results.csv and runs/")
 parser.add_argument("--output", type=Path, required=True, help="Output PDF path")
 args = parser.parse_args()
 
 
 def archived(path):
-    return subprocess.check_output(["git", "show", f"{revision}:experiments/{path}"],
-                                   encoding="utf-8-sig")
+    return (EXPERIMENTS / path).read_text(encoding="utf-8-sig")
 
 
 def csv_rows(text):

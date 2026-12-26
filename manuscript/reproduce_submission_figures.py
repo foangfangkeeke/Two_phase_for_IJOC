@@ -68,13 +68,14 @@ def assemble(stage, name, target):
 
 
 def verify_vector(path):
-    info = subprocess.check_output(["pdfinfo", str(path)], text=True)
-    pages = next(line.split()[-1] for line in info.splitlines() if line.startswith("Pages:"))
-    images = subprocess.check_output(["pdfimages", "-list", str(path)], text=True)
-    fonts = subprocess.check_output(["pdffonts", str(path)], text=True).splitlines()[2:]
-    if pages != "1" or images.splitlines()[2:] or not fonts:
+    # Metadata may use the host locale. Only the ASCII headers are needed here.
+    info = subprocess.check_output(["pdfinfo", str(path)])
+    pages = next(line.split()[-1] for line in info.splitlines() if line.startswith(b"Pages:"))
+    images = subprocess.check_output(["pdfimages", "-list", str(path)])
+    fonts = subprocess.check_output(["pdffonts", str(path)]).splitlines()[2:]
+    if pages != b"1" or images.splitlines()[2:] or not fonts:
         raise ValueError(f"Expected a single vector page with fonts: {path}")
-    if any(line.rsplit(None, 5)[-5] != "yes" for line in fonts):
+    if any(line.rsplit(None, 5)[-5] != b"yes" for line in fonts):
         raise ValueError(f"Expected embedded fonts: {path}")
 
 
