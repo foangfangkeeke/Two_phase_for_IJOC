@@ -12,7 +12,20 @@
 
 在仓库根目录运行 `python -B scripts/evsp/verify_table3.py` 可用 Python 3.10+ 重放已有方案、核对上下界并输出损失区间，无需求解器。各模型保留各自的下界。可行方案的成本可作为同一网络下候选集相同或更大的联合模型的上界，固定布局模型还要求所选道路相同。
 
-如需重新求解，在已配置的 Release Ninja 目录运行 `cmake --build out/build/x64-ninja --target evsp_zero timetable`。在仓库根目录运行 `out/timetable.exe` 生成 `H.csv` 和 `H_by_route.csv`。下例重跑一组实验，输出目录须为新目录。
+配置好 Release Ninja 后，在仓库根目录依次运行下列命令复现 EC.6 解析上界。只编译时刻表计算程序，无需重跑 MILP。
+
+```powershell
+cmake --build out/build/x64-ninja --config Release --target timetable
+out/timetable.exe
+out/timetable.exe --s5
+python -B scripts/evsp/reproduce_ec6.py
+```
+
+默认输出 S1 的 `H.csv` 和 `H_by_route.csv`，加 `--s5` 后输出 `H_S5.csv` 和 `H_S5_by_route.csv`。两组均按有插头终点的首班 5 分钟、接续班次 10 分钟计算全天插电供能上界。S5 按五场景累计通行时间降序选取共同候选路段，同分按有向站号对升序排列，再按 `scenarioCfg.txt` 的概率加权各场景成本下界。
+
+脚本用 S1 归档的 EA 可行成本和 S5 的 [R-TPILS 终止日志](experiments/final_2026-11-07/logs)（`*_full.log`，保留六位小数）分别计算 `100 × (U/H − 1)`，显示时向上保留两位小数。复算表存入 `outputs/evsp_ec6/`。其中 `comparison.csv` 仅重算 S1 的 `H` 和 `EC6_pct` 两列，`comparison_S5.csv` 对应[九组 S5-C4 结果](experiments/evsp_2026-12-25/comparison_S5.csv)。
+
+如需重新求解 MILP，在仓库根目录运行 `cmake --build out/build/x64-ninja --config Release --target evsp_zero`。下例重跑一组实验，输出目录须为新目录。
 
 ```powershell
 out/evsp_zero.exe 3 10 ea outputs/R3-F10

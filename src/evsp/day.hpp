@@ -73,7 +73,7 @@ struct Day{
     set<Edge> arcs;
     double day,night,bat,band,perkm,rate,wrate,eta,eff;
     int minB,maxB;
-    Day(int nn,int ff,bool ea):n(nn),F(ff){
+    Day(int nn,int ff,bool ea,const string& scenario="base"):n(nn),F(ff){
         string base="data/R"+to_string(n)+"_N5_data/";
         auto g=readRows(base+"globalCfg.txt");
         day=stod(g[0][0]);night=stod(g[0][1]);bat=stod(g[0][2]);
@@ -83,7 +83,7 @@ struct Day{
         require(minB==50 && maxB==600 && stoi(g[1][2])==1,"Unexpected battery or clock");
         for(int i=8;i<countOf(g);i++){stations.insert(stoi(g[i][0]));require(stoi(g[i][1])==C,"plug count");}
         for(auto& row:readRows(base+"linkDistance.txt"))km[{stoi(row[0]),stoi(row[1])}]=stod(row[2]);
-        base+="base/";
+        base+=scenario+"/";
         auto s=readRows(base+"tripStations.txt"),a=readRows(base+"tripArrTimes.txt"),d=readRows(base+"tripDepTimes.txt");
         map<Edge,int> score;
         for(int i=0;i<countOf(s);i++){
