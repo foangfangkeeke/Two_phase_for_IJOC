@@ -5,8 +5,7 @@
 
 ## 出图
 
-需要 Python 3.10+、Times New Roman、TeX Live 的 `pdflatex`（含
-`extarticle` 和 `newtxtext`），以及 PATH 上的 `pdfinfo`、`pdfimages` 和
+需要 Python 3.10+、Times New Roman，以及 PATH 上的 `pdfinfo`、`pdfimages` 和
 `pdffonts`。定稿图的输入均从当前目录树读取，无需访问其他提交或分支。
 
 ```powershell

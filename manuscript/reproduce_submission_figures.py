@@ -7,6 +7,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from PyPDF2 import PdfReader, PdfWriter, Transformation
+from PyPDF2.generic import RectangleObject
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "manuscript/figure-scripts"
@@ -20,51 +23,24 @@ DIAGRAMS = {
     "ch05/cost-sensitivity": "plot_cost_sensitivity",
 }
 
-# PDF points. Each panel uses (viewport, scale, x, y); label positions are baselines.
-LAYOUTS = {
-    "network-map": (
-        (280.8, 325),
-        [((0, 10.014692, 280.8, 335.014692), 1, 0, 0)],
-        [],
-    ),
-
-}
-
 
 def plot(script, *args):
     subprocess.run([sys.executable, str(SCRIPTS / f"{script}.py"), *map(str, args)],
                    cwd=ROOT, check=True)
 
 
-def place(content, x, y):
-    return rf"\hbox to 0pt{{\kern {x}bp\raise {y}bp\hbox{{{content}}}\hss}}"
-
-
-def assemble(stage, name, target):
-    (width, height), panels, labels = LAYOUTS[name]
-    elements = []
-    for viewport, scale, x, y in panels:
-        crop = " ".join(map(str, viewport))
-        graphic = rf"\includegraphics[viewport={crop},clip,scale={scale}]{{{name}.pdf}}"
-        elements.append(place(graphic, x, y))
-    for label, x, y in labels:
-        elements.append(place(label, x, y))
-    body = "%\n".join(elements)
-    tex = stage / f"layout-{name}.tex"
-    tex.write_text(
-        "\\documentclass[9pt]{extarticle}\n"
-        "\\usepackage{graphicx}\n"
-        "\\usepackage{newtxtext}\n"
-        "\\begin{document}\n"
-        f"\\pdfpagewidth={width}bp\\pdfpageheight={height}bp\n"
-        "\\hoffset=-1in\\voffset=-1in\\pagestyle{empty}\n"
-        f"\\shipout\\vbox to {height}bp{{\\vss\\hbox to {width}bp{{%\n{body}%\n\\hss}}}}\n"
-        "\\end{document}\n",
-        encoding="ascii",
-    )
-    subprocess.run(["pdflatex", "-halt-on-error", "-interaction=batchmode", tex.name],
-                   cwd=stage, check=True)
-    shutil.copyfile(tex.with_suffix(".pdf"), target)
+def crop_map(source, target):
+    # Align the top edge with the 325-point frame at full PDF precision.
+    page, = PdfReader(str(source)).pages
+    height = 325
+    width = float(page.mediabox.width)
+    page.add_transformation(Transformation().translate(ty=height - float(page.mediabox.height)))
+    frame = RectangleObject([0, 0, width, height])
+    page.mediabox = page.cropbox = page.trimbox = page.bleedbox = page.artbox = frame
+    writer = PdfWriter()
+    writer.add_page(page)
+    with target.open("wb") as out:
+        writer.write(out)
 
 
 def verify_vector(path):
@@ -88,7 +64,7 @@ def reproduce(stage):
     plot("chapter5_network_map_busrouter", "--output", stage / "network-map.pdf")
     plot("chapter5_repair_modes_redraw", "--zoom-and-changes", "--output", result / "ch05/phase2-c3.pdf")
     plot("plot_jurong_planning", "--output-dir", result / "ch05")
-    assemble(stage, "network-map", result / "ch05/network-map.pdf")
+    crop_map(stage / "network-map.pdf", result / "ch05/network-map.pdf")
     figures = sorted(result.rglob("*.pdf"))
     if len(figures) != 9:
         raise ValueError(f"Expected 9 vector figures, got {len(figures)}")
