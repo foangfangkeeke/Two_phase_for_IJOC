@@ -3,19 +3,7 @@
   "package_files_sha256": {
     ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
     "cases.json": "deb2fccdc93e22962c62947f6d88b37d392406b3d0884b009a0201fbc3cf3239",
-    "log_index.json": "a26ee32187b8ba7f01e6a96bce32021224ecab010cef54d6be5f9c6064be057d",
-    "MISSING.md": "3d20d319aff5e230dba2bebf906899daa59cddb55e33bf183e8c1d6b34131437",
-    "README.md": "ee7fdc6c6b7a3ab04bdd73a1c352e7ce32b5b68d7a9e8f11608e4592411dba73",
-    "results.html": "bc24fae3957148849e0a42c33de7d82a1a7c92d7c78a1c22aecba32420e63e5f",
-    "results.json": "04942b0f7f732b85ce35e14a23e57351ea14dfc9eacba7b9d4cfdacbe4d7d8ed",
-    "results.md": "605c579de2463a812e9971ae0dfa5049b8a0c8a129335ac87660c75766205736",
-    "versions.json": "16951f6f16e739ace1049dc4b8cdf36b449882d62b1c9b2f9fa2981840047dfa",
-    "analysis/log_index.md": "9eada3170a41ba456d7b9ea4395c12fe4a494e60aa60818a26f9c8cc26b39f64",
-    "analysis/r28_vi_comparison.md": "f5613620bd2a29bf5ff1d064353b329e4e3cebcfd39e180dde7f2b8d1d8da649",
-    "analysis/r28_vi_lb_logged_7200.pdf": "4620a4bb1f2bb13fe48a403246a4e6d443430853c9021019c6236c2f48a2ef6d",
-    "analysis/r28_vi_lb_logged_7200.png": "51406853fbbd8006ebcd837a551cf018c70304dae0baec1e458bbd6a3d68de76",
-    "analysis/r28_vi_same_algorithm_time_LB.csv": "4e6554b78ad83db2f783e9bb7472ec5e63d753662229317dbf452f11efa20487",
-    "analysis/raw_review.json": "a1c0bdccddcdafcd051f9c611fe8f5ef2dc4b5182ee5154bea91a685e2ae7e05",
+    "README.md": "5e24adb88008822a0113d07de6a0afbef36a68acb45f91ea32494863052e1e13",
     "logs/R12-N5-F10-C4_ef.log": "699a9d50ce4bfc6553b1edb5394b170d8cf71cbb2f30b212b7fbbf388ffd8050",
     "logs/R12-N5-F10-C4_full.log": "50e518916d7506245e808fbf71c0b8602959e1e54d58fca5d916824f62d6a5f6",
     "logs/R12-N5-F10-C4_lifted-ils.log": "f555b0789eccbd81ceafeb3b3b140a54ca1766af18b94c6eb26c927abf0b1b64",
@@ -130,13 +118,9 @@
     "records/R3-N5-F50-C4_lifted-ils.json": "40f358dcfb731ef854d79568a04a8d9d9c1706db7814ada08e1ab25f18b064de",
     "records/R3-N5-F50-C4_lifted-two-phase.json": "42c23835bc0a4619cf55018e220996f52f0e154e2e09f10b333bfac451446f30",
     "records/R3-N5-F50-C4_natural-ils.json": "583e1687b36bfc80f591280088f3365bb88ae6c979d54ac4cdfcc4f9bd7937af",
-    "versions/7d932b9/build_record.json": "52a04dcd329a873d92e5f0fad03f9c17a71e046ecd2c443314195e60c1e19554",
-    "versions/7d932b9/release_record.json": "3559b6bd217f3251798dbc4bbe7429087e46a95fbb780cb3c32d49636c1d3f36",
-    "versions/7d932b9/source_snapshot.zip": "5d8878d3f64a9c03e2f94e514e034eede3a4ae6d6a18ebab48c924f9a2390363",
+    "versions/7d932b9/source_snapshot.zip": "d2380e3f1fe329cdad7fce76f89b4a3e132400aa569d554e35e0fe9fd746b923",
     "versions/7d932b9/wireless.exe": "98f7719ab01c599ad37ad556c5f5176d710bfdd753351f2d16888cc4df337a08",
-    "versions/c29cdc5/build_log.txt": "e8a751d951fe3f551c9af3661223585c41873599f33a6d20f4fcbddf207c2cc1",
-    "versions/c29cdc5/release_record.json": "65482a5f7954a4e58b0d9c8ce2345cc78252baec4fa902a16c8f8af130acf5fd",
-    "versions/c29cdc5/source_snapshot.zip": "97fecf1fffa25eb17bd666a1cb1bb7acb14efde7806be90828dcc1541a7432e4",
+    "versions/c29cdc5/source_snapshot.zip": "dae078a90a40c639eb549a93f44e747e89e51978922a5c6644bbd09f40fe79cd",
     "versions/c29cdc5/wireless.exe": "a14be609b82aceb66763501b2eacad779592db567dc6382e7656bbbfc0b05fc1"
   },
   "repository_input_files_sha256": {
@@ -514,8 +498,7 @@
       "executable_sha256": "98f7719ab01c599ad37ad556c5f5176d710bfdd753351f2d16888cc4df337a08",
       "executable": "versions/7d932b9/wireless.exe",
       "source_archive": "versions/7d932b9/source_snapshot.zip",
-      "source_archive_sha256": "5d8878d3f64a9c03e2f94e514e034eede3a4ae6d6a18ebab48c924f9a2390363",
-      "release_record": "versions/7d932b9/release_record.json",
+      "source_archive_sha256": "d2380e3f1fe329cdad7fce76f89b4a3e132400aa569d554e35e0fe9fd746b923",
       "used_unique_runs": 33
     },
     {
@@ -523,8 +506,7 @@
       "executable_sha256": "a14be609b82aceb66763501b2eacad779592db567dc6382e7656bbbfc0b05fc1",
       "executable": "versions/c29cdc5/wireless.exe",
       "source_archive": "versions/c29cdc5/source_snapshot.zip",
-      "source_archive_sha256": "97fecf1fffa25eb17bd666a1cb1bb7acb14efde7806be90828dcc1541a7432e4",
-      "release_record": "versions/c29cdc5/release_record.json",
+      "source_archive_sha256": "dae078a90a40c639eb549a93f44e747e89e51978922a5c6644bbd09f40fe79cd",
       "used_unique_runs": 24
     }
   ],

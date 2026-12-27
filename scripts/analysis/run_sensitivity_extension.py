@@ -25,37 +25,50 @@ def verify_archive():
     baseline = solver.selected_baseline()["ef"]
     if any(baseline[key] != value for key, value in runset["baseline_no_dwc"].items()):
         raise ValueError("Baseline EF evidence differs from the sweep baseline")
-    for variant in runset["variants"].values():
+    levels = {"dwc": (25, 175, 200), "battery": (25, 175, 200), "tariff": (25, 75, 125, 175)}
+    variants = {f"{family}_{level:03}": (family, level / 100)
+                for family, values in levels.items() for level in values}
+    variants_in_archive = runset["variants"]
+    if variants.keys() != variants_in_archive.keys():
+        raise ValueError("Unexpected variant coverage")
+    for name, variant in variants_in_archive.items():
         config = ARCHIVE / "inputs" / f"{variant['data']}_data" / "globalCfg.txt"
-        if solver.sha(config) != variant["global_sha256"]:
-            raise ValueError(f"Input hash mismatch: {config}")
+        if (variant["family"], float(variant["factor"])) != variants[name] or solver.sha(config) != variant["global_sha256"]:
+            raise ValueError(f"Input mismatch: {config}")
+    if solver.sha(ROOT / "solverCfg.txt") != runset["solver_config_sha256"]:
+        raise ValueError("Solver configuration changed")
     for binary in runset["binaries"].values():
         if solver.sha(ROOT / binary["path"]) != binary["sha256"]:
             raise ValueError(f"Executable hash mismatch: {binary['path']}")
 
+    names = {f"{name}_{arm}" for name, (family, _) in variants.items()
+             for arm in (("full",) if family == "dwc" else ("full", "ef"))}
+    if len(runset["tasks"]) != len(names) or {t["name"] for t in runset["tasks"]} != names:
+        raise ValueError("Missing, duplicated or unexpected solver run")
+    paths = {f"{name}/{file}" for name in names for file in ("raw.log", "final.plan")}
+    runs = ARCHIVE / "runs"
+    if {p.relative_to(runs).as_posix() for p in runs.rglob("*") if p.is_file()} != paths:
+        raise ValueError("Run files do not match the sensitivity manifest")
     results = {}
     for task in runset["tasks"]:
-        folder = ARCHIVE / "runs" / task["name"]
-        result = read_json(folder / "result.json")
-        launch = read_json(folder / "launch.json")
-        raw = folder / result["raw_log"]
-        wireless = int(task["arm"] == "full")
-        observed = solver.terminal(raw, task["data"], task["arm"], wireless)
-        if any(value != result[key] for key, value in observed.items()):
-            raise ValueError(f"Terminal record mismatch: {raw}")
-        if solver.sha(raw) != result["raw_sha256"]:
-            raise ValueError(f"Raw log hash mismatch: {raw}")
-        plan = (folder / result["plan"]).read_text(encoding="utf-8").splitlines()
-        if plan[:2] != [f"source_log_sha256 {result['raw_sha256']}",
-                        f"source_ub {result['ub']:.6f}"]:
+        key, arm = task["name"].rsplit("_", 1)
+        variant = variants_in_archive[key]
+        wireless = int(arm == "full")
+        args = [arg.format(data=task["data"]) for arg in runset["arguments"][arm]]
+        if (task["arm"] != arm or task["input_sha256"] != variant["global_sha256"]
+                or any(task[k] != variant[k] for k in ("family", "factor", "data"))
+                or args != solver.args(arm, task["data"], wireless)):
+            raise ValueError(f"Incorrect run configuration: {task['name']}")
+        folder = runs / task["name"]
+        raw, plan = folder / "raw.log", folder / "final.plan"
+        if solver.sha(raw) != task["raw_sha256"] or solver.sha(plan) != task["plan_sha256"]:
+            raise ValueError(f"Log or plan checksum mismatch: {folder}")
+        result = solver.terminal(raw, task["data"], arm, wireless)
+        lines = plan.read_text(encoding="utf-8").splitlines()
+        if not result["has_solution"] or lines[:2] != [
+                f"source_log_sha256 {task['raw_sha256']}", f"source_ub {result['ub']:.6f}"]:
             raise ValueError(f"Plan differs from its solver result: {folder}")
-        if sum(line.startswith("facility ") for line in plan) != result["selected_links"]:
-            raise ValueError(f"Facility count mismatch: {folder}")
-        if (launch["arguments"] != solver.args(task["arm"], task["data"], wireless)
-                or launch["data_global_sha256"] != task["input_sha256"]
-                or launch["solver_config_sha256"] != solver.sha(ROOT / "solverCfg.txt")
-                or launch["binary_sha256"] != runset["binaries"][task["arm"]]["sha256"]):
-            raise ValueError(f"Launch record mismatch: {folder}")
+        result["selected_links"] = sum(s.startswith("facility ") for s in lines)
         results[task["name"]] = result
 
     with (ARCHIVE / "paired-results.csv").open(encoding="utf-8", newline="") as stream:

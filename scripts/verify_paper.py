@@ -9,8 +9,6 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from manuscript.reproduce_figures import verify_tariff_evidence
 
 EXP = Path("experiments")
 ALGO = EXP / "final_2026-11-07"
@@ -37,16 +35,45 @@ def check_archive():
         for name, expected in manifest[key].items():
             require(digest(folder / name) == expected, name)
     records = read(PLANNING / "manifest.json")["records"]
-    require(len(records) == len({r["id"] for r in records}) == 16, "planning records")
+    require(len(records) == len({r["id"] for r in records}) == 14, "planning records")
+    logs = {ALGO / name for name in manifest["package_files_sha256"] if name.endswith(".log")}
+    require(len(logs) == 57, "algorithm logs")
+    plans = {}
     for record in records:
-        for k in ("optimization_log", "audit_log", "plan"):
-            require(digest(Path(record[k])) == record[k + "_sha256"], record[k])
-    verify_tariff_evidence()
+        baseline = record["id"] in {"C4_DWC", "C4_noDWC_EF"}
+        require(("audit_log" in record) == baseline, record["id"])
+        for key in ["optimization_log", "plan"] + (["audit_log"] if baseline else []):
+            path = Path(record[key])
+            require(digest(path) == record[key + "_sha256"], path)
+            if key.endswith("_log"):
+                logs.add(path)
+        plans[Path(record["plan"])] = Path(record["optimization_log"])
+    require(len(logs) == 57 + 15, "shared C4 run and planning logs")
 
-    # Launcher paths and empty stderr streams are not solver runs.
-    groups = [(ALGO, "logs/*.log", 57), (PLANNING, "logs/*/*.log", 30),
-              (EXP / "tariff_spread_2026-11-10", "runs/*/raw.log", 12),
-              (EXP / "sensitivity_extension_2026-11-26", "runs/*/raw.log", 20)]
+    run("analysis/tariff_spread_experiment", "verify")
+    run("analysis/run_sensitivity_extension", "verify")
+    tariff = EXP / "tariff_spread_2026-11-10"
+    extension = EXP / "sensitivity_extension_2026-11-26"
+    for folder, names in [
+            (tariff, read(tariff / "published_manifest.json")["runs"]),
+            (extension, [x["name"] for x in read(extension / "runset.json")["tasks"]])]:
+        for name in names:
+            subdir = folder / "runs" / name
+            logs.add(subdir / "raw.log")
+            plans[subdir / "final.plan"] = subdir / "raw.log"
+
+    groups = (ALGO, PLANNING, tariff, extension, EVSP)
+    for pattern, expected in (("*.log", logs), ("*.plan", set(plans))):
+        actual = {p for folder in groups for p in folder.rglob(pattern)}
+        require(actual == expected, f"unmatched files {actual ^ expected}")
+    require(len(plans) == len(set(plans.values())) == 39, "distinct plan sources")
+    with TemporaryDirectory() as folder:
+        target = Path(folder) / "replayed.plan"
+        for plan, log in plans.items():
+            run("analysis/prepare_fixed_plan", str(log), str(target))
+            require(target.read_text(encoding="utf-8") == plan.read_text(encoding="utf-8"), plan)
+    print(f"Reconstructed {len(plans)} road and battery plans from the original logs.")
+
     seen = {}
 
     def register(name, data):
@@ -54,25 +81,23 @@ def check_archive():
         require(key not in seen, f"duplicate logs {seen.get(key)} and {name}")
         seen[key] = name
 
-    for root, pattern, count in groups:
-        paths = sorted(root.glob(pattern))
-        require(len(paths) == count, root)
-        for path in paths:
-            register(path, path.read_bytes())
+    for path in sorted(logs):
+        register(path, path.read_bytes())
     runs = EVSP / "runs.zip"
     require(digest(runs) == "3d2f694a21a2b2bcbed7b3a53805db349fd18d27dda5c56b87a742a8d8f10cd3", runs)
     with ZipFile(runs) as z:
-        logs = [k for k in z.namelist() if k.endswith("/solver.log")]
-        require(len(z.namelist()) == 54 and len(logs) == 27, runs)
-        for name in logs:
+        names = [k for k in z.namelist() if k.endswith("/solver.log")]
+        require(len(z.namelist()) == 54 and len(names) == 27, runs)
+        for name in names:
             register(name, z.read(name))
+    require(len(seen) == 124, "log count")
     print(f"Verified {len(seen)} distinct solver logs, including 27 in runs.zip.")
 
 
 def run(script, *arguments):
     result = subprocess.run([sys.executable, "-B", "scripts/" + script + ".py", *arguments],
                             stdout=subprocess.PIPE, text=True, check=True)
-    if script != "analysis/export_section53":
+    if script not in ("analysis/export_section53", "analysis/prepare_fixed_plan"):
         print(result.stdout, end="")
 
 
@@ -80,6 +105,8 @@ def verify_exports():
     tables = read(PLANNING / "exports/export_manifest.json")["tables"]
     with TemporaryDirectory() as folder:
         run("analysis/export_section53", "--output-dir", folder)
+        require(read(Path(folder) / "export_manifest.json") == read(PLANNING / "exports/export_manifest.json"),
+                "planning export manifest")
         for name, info in tables.items():
             require(digest(Path(folder) / name) == info["sha256"] ==
                     digest(PLANNING / "exports" / name), name)
@@ -92,7 +119,6 @@ def main():
     args = parser.parse_args()
     require(Path.cwd() == ROOT, "run from the repository root")
     check_archive()
-    run("analysis/run_sensitivity_extension", "verify")
     verify_exports()
     run("analysis/check_inputs")
     run("analysis/check_algorithm")

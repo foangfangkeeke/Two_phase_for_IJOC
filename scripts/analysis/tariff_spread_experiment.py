@@ -1,6 +1,7 @@
 """Prepare, run, and inspect the R28-N5-F50-C4 day/night tariff experiment.
 
-Usage: python scripts/analysis/tariff_spread_experiment.py prepare
+Usage: python scripts/analysis/tariff_spread_experiment.py verify
+       python scripts/analysis/tariff_spread_experiment.py prepare
        python scripts/analysis/tariff_spread_experiment.py run <package directory>
        python scripts/analysis/tariff_spread_experiment.py status <package directory>
 
@@ -165,16 +166,23 @@ def verify_variant(name, day, night, expected_hash=None):
     return sha(destination / "globalCfg.txt")
 
 
-def prepare():
-    full_source_hash = verify_base()
-    baseline = selected_baseline()
-    variants = {}
+def tariff_config(day, night):
     base_raw = (BASE / "globalCfg.txt").read_bytes()
     if base_raw.count(b"\r\n") != base_raw.count(b"\n") or not base_raw.endswith(b"\r\n"):
         raise ValueError("Noncanonical base globalCfg.txt")
     original_row = base_raw.splitlines(keepends=True)[2]
     if original_row.decode("ascii").strip().split(",")[:2] != ["0.1922", "0.1233"]:
         raise ValueError("Unexpected base tariff")
+    row = original_row.decode("ascii").strip().split(",")
+    row[:2] = [format(day, "f"), format(night, "f")]
+    replacement = (",".join(row) + "\r\n").encode("ascii")
+    return base_raw.replace(original_row, replacement, 1)
+
+
+def prepare():
+    full_source_hash = verify_base()
+    baseline = selected_baseline()
+    variants = {}
     for token, factor in FACTORS:
         day, night = MEAN + HALF_SPREAD * factor, MEAN - HALF_SPREAD * factor
         if token == "s1":
@@ -185,10 +193,7 @@ def prepare():
         name = f"R28_N5_tariff_{token}"
         destination = ROOT / "data" / f"{name}_data"
         shutil.copytree(BASE, destination)
-        row = original_row.decode("ascii").strip().split(",")
-        row[:2] = [format(day, "f"), format(night, "f")]
-        replacement = (",".join(row) + "\r\n").encode("ascii")
-        (destination / "globalCfg.txt").write_bytes(base_raw.replace(original_row, replacement, 1))
+        (destination / "globalCfg.txt").write_bytes(tariff_config(day, night))
         digest = verify_variant(name, day, night)
         manifest = {"data": name, "factor": str(factor), "day": str(day),
                     "night": str(night), "base_global_sha256": sha(BASE / "globalCfg.txt"),
@@ -322,95 +327,68 @@ def make_plan(log, destination):
     return destination
 
 
-def audit_metrics(path, source_log):
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    source = [json.loads(x.split(": ", 1)[1]) for x in lines
-              if x.startswith("Plan audit source: ")]
-    totals = [json.loads(x.split(": ", 1)[1]) for x in lines
-              if x.startswith("Plan audit total: ")]
-    scenarios = [json.loads(x.split(": ", 1)[1]) for x in lines
-                 if x.startswith("Plan audit scenario: ")]
-    routes = [json.loads(x.split(": ", 1)[1]) for x in lines
-              if x.startswith("Plan audit route: ")]
-    if len(source) != 1 or source[0]["sha256"] != sha(source_log):
-        raise ValueError(f"Mismatched plan audit source: {path}")
-    if lines.count("Plan audit status: COMPLETE_OPTIMAL_RECOURSE") != 1:
-        return {"audit_status": "INCOMPLETE", "day_grid_kwh": None,
-                "night_grid_kwh": None, "weighted_battery_kwh": None,
-                "audit_total": None, "audit_minus_original_ub": None}
-    if len(totals) != 1 or len(scenarios) != 5 or len(routes) != 140:
-        raise ValueError(f"Incomplete plan audit despite complete status: {path}")
-    probability = {x["scenario"]: x["probability"] for x in scenarios}
-    if abs(sum(probability.values()) - 1) > 1e-8:
-        raise ValueError(f"Invalid scenario probabilities: {path}")
-    grouped = {scenario: [x for x in routes if x["scenario"] == scenario]
-               for scenario in probability}
-    if any(len(values) != 28 for values in grouped.values()):
-        raise ValueError(f"Incomplete scenario routes: {path}")
-    day = sum(probability[s] * sum(x["plug_grid_kwh"] + x["dwc_grid_kwh"]
-                                   for x in grouped[s]) for s in probability)
-    night = sum(probability[s] * sum(x["night_grid_kwh"]
-                                     for x in grouped[s]) for s in probability)
-    battery = sum(probability[s] *
-                  sum(x["buses"] * x["battery_kwh"] for x in grouped[s]) /
-                  sum(x["buses"] for x in grouped[s]) for s in probability)
-    return {"audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-            "day_grid_kwh": day, "night_grid_kwh": night,
-            "weighted_battery_kwh": battery, "audit_total": totals[0]["total"],
-            "audit_minus_original_ub": totals[0]["difference"]}
-
-
 def report(package, plan, state):
     result = {x["name"]: x for x in state["completed"]}
-    pair_rows, mechanism_rows = [], []
-    for token, factor in FACTORS:
-        variant = plan["variants"][token]
-        arms = {}
-        for arm in ("full", "ef"):
-            item = plan["baseline"][arm] if token == "s1" else result[f"{token}_{arm}"]
-            arms[arm] = item
-            if token in ("s0", "s1", "s2"):
-                audit = item.get("audit")
-                metrics = audit_metrics(Path(audit), Path(item["raw_log"] if token != "s1" else item["log"])) \
-                    if audit else {"audit_status": "MISSING", "day_grid_kwh": None,
-                                   "night_grid_kwh": None,
-                                   "weighted_battery_kwh": None,
-                                   "audit_total": None,
-                                   "audit_minus_original_ub": None}
-                mechanism_rows.append({"s": str(factor), "arm": arm,
-                                       "audit_log": audit, **metrics})
-        dwc, nodwc = arms["full"], arms["ef"]
-        valid = all(x is not None for x in
-                    (dwc["lb"], dwc["ub"], nodwc["lb"], nodwc["ub"]))
-        lower = nodwc["lb"] - dwc["ub"] if valid else None
-        upper = nodwc["ub"] - dwc["lb"] if valid else None
-        pair_rows.append({"s": str(factor), "day_price": variant["day"],
-                          "night_price": variant["night"],
-                          "dwc_status": dwc["status"], "dwc_lb": dwc["lb"],
-                          "dwc_ub": dwc["ub"], "dwc_gap_percent": dwc["gap_percent"],
-                          "nodwc_status": nodwc["status"], "nodwc_lb": nodwc["lb"],
-                          "nodwc_ub": nodwc["ub"],
-                          "nodwc_gap_percent": nodwc["gap_percent"],
-                          "saving_lower": lower, "saving_upper": upper,
-                          "certified_positive": lower > 0 if valid else None,
-                          "dwc_links": dwc.get("selected_links"),
-                          "dwc_log": dwc["log"] if token == "s1" else dwc["raw_log"],
-                          "nodwc_log": nodwc["log"] if token == "s1" else nodwc["raw_log"]})
-    for name, rows in (("paired_results.csv", pair_rows),
-                       ("mechanism.csv", mechanism_rows)):
-        with (package / name).open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
-    first, last = pair_rows[0], pair_rows[-1]
-    disjoint = first["saving_upper"] < last["saving_lower"] or \
-        last["saving_upper"] < first["saving_lower"] if \
-        all(x["saving_lower"] is not None for x in (first, last)) else None
-    write_json(package / "interval_check.json", {
-        "s0_s2_intervals_disjoint": disjoint,
-        "s2_certified_positive": last["certified_positive"],
-        "formula": "[LB_noDWC - UB_DWC, UB_noDWC - LB_DWC]",
-        "bounds": "Original optimization logs; audit differences shown separately"})
+    with (package / "paired_results_portable.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["s", "day_price", "night_price", "dwc_ub", "nodwc_ub", "dwc_log", "nodwc_log"])
+        for token, factor in FACTORS:
+            variant = plan["variants"][token]
+            arms = [plan["baseline"][arm] if token == "s1" else result[f"{token}_{arm}"]
+                    for arm in ("full", "ef")]
+            logs = [Path(x["log"] if token == "s1" else x["raw_log"]).relative_to(ROOT).as_posix()
+                    for x in arms]
+            writer.writerow([factor, variant["day"], variant["night"], *(x["ub"] for x in arms), *logs])
+
+
+def verify():
+    verify_base()
+    baseline = selected_baseline()
+    archive = ROOT / "experiments/tariff_spread_2026-11-10"
+    manifest = json.loads((archive / "published_manifest.json").read_text(encoding="utf-8"))
+    if manifest["solver_config_sha256"] != CASE["solver_config_sha256"]:
+        raise ValueError("Tariff solver configuration changed")
+    with (archive / "paired_results_portable.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    base = BASE / "globalCfg.txt"
+    for (token, factor), row in zip(FACTORS, rows, strict=True):
+        day, night = MEAN + HALF_SPREAD * factor, MEAN - HALF_SPREAD * factor
+        if (Decimal(row["s"]), Decimal(row["day_price"]), Decimal(row["night_price"])) != (factor, day, night):
+            raise ValueError(f"Incorrect tariff pair at {token}")
+        name = f"R28_N5_tariff_{token}"
+        if token != "s1":
+            folder = archive / "inputs" / name
+            meta = folder / "tariff_manifest.json"
+            info = json.loads(meta.read_text(encoding="utf-8"))
+            config = folder / "globalCfg.txt"
+            if (sha(meta) != manifest["inputs"].pop(name) or info["data"] != name
+                    or sha(config) != info["global_sha256"] or info["base_global_sha256"] != sha(base)
+                    or (Decimal(info["factor"]), Decimal(info["day"]), Decimal(info["night"])) != (factor, day, night)
+                    or config.read_bytes() != tariff_config(day, night)):
+                raise ValueError(f"Incorrect price input: {name}")
+        for arm, prefix in (("full", "dwc"), ("ef", "nodwc")):
+            wireless = int(arm == "full")
+            if token == "s1":
+                log = Path(baseline[arm]["log"])
+                result = baseline[arm]
+            else:
+                key = f"{token}_{arm}"
+                task = manifest["runs"].pop(key)
+                folder = archive / "runs" / key
+                log, plan = folder / "raw.log", folder / "final.plan"
+                binary = EVIDENCE["full_executable" if wireless else "ef_audit_executable"]
+                if (task["binary_sha256"] != binary["sha256"]
+                        or [v.format(data=name) for v in manifest["arguments"][arm]] != args(arm, name, wireless)
+                        or sha(log) != task["raw_sha256"] or sha(plan) != task["plan_sha256"]):
+                    raise ValueError(f"Incorrect solver, log or plan: {key}")
+                result = terminal(log, name, arm, wireless)
+            if (result["status"] != "OPTIMAL" or not result["has_solution"]
+                    or float(row[prefix + "_ub"]) != result["ub"]
+                    or row[prefix + "_log"] != log.relative_to(ROOT).as_posix()):
+                raise ValueError(f"Incorrect paired result: {token} {arm}")
+    if manifest["inputs"] or manifest["runs"]:
+        raise ValueError("Unused tariff inputs or experiments")
+    print("Verified 8 tariff runs and 5 paired results including the shared baseline.")
 
 
 def run(package):
@@ -455,11 +433,6 @@ def run(package):
                 item["plan"] = str(fixed)
                 item["selected_links"] = sum(line.startswith("facility ") for line in
                                              fixed.read_text(encoding="utf-8").splitlines())
-                if token in ("s0", "s2"):
-                    audit = execute(package, state, name + "_audit", ef_binary,
-                                    args("plan-audit", data, wireless, fixed),
-                                    "plan-audit", data, wireless)
-                    item["audit"] = audit["raw_log"]
             write_json(package / "runs" / name / "result.json", item)
             for index, completed in enumerate(state["completed"]):
                 if completed["name"] == name:
@@ -488,20 +461,19 @@ def status(package):
                         alive(current["pid"], current["create_time"]))
     print(json.dumps({"status": state["status"], "controller_alive": controller_alive,
                       "solver_alive": solver_alive, "current": current,
-                      "completed_optimizations": sum(x["algorithm"] != "plan-audit"
-                                                     for x in state["completed"]),
-                      "completed_audits": sum(x["algorithm"] == "plan-audit"
-                                               for x in state["completed"]),
+                      "completed_optimizations": len(state["completed"]),
                       "last_completed": state["completed"][-1]["name"]
                       if state["completed"] else None}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "prepare" and len(sys.argv) == 2:
+    if sys.argv[1:] == ["verify"]:
+        verify()
+    elif sys.argv[1] == "prepare" and len(sys.argv) == 2:
         prepare()
     elif sys.argv[1] == "run" and len(sys.argv) == 3:
         run(Path(sys.argv[2]).resolve())
     elif sys.argv[1] == "status" and len(sys.argv) == 3:
         status(Path(sys.argv[2]).resolve())
     else:
-        raise ValueError("Usage: tariff_spread_experiment.py prepare|run|status")
+        raise ValueError("Usage: tariff_spread_experiment.py verify|prepare|run|status")

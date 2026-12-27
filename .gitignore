@@ -21,3 +21,8 @@ gurobi*
 /H_by_route.csv
 /H_S5.csv
 /H_S5_by_route.csv
+
+# Rerun directories generated from archived price settings.
+/data/R28_N5_battery*_data/
+/data/R28_N5_dwc*_data/
+/data/R28_N5_tariff_*_data/

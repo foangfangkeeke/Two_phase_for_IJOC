@@ -2,6 +2,8 @@
 
 Run from the repository root with Python 3.10+. No solver, Git, or paper files needed.
 """
+from collections import Counter
+from hashlib import sha256
 import json
 import math
 import re
@@ -11,6 +13,7 @@ from pathlib import Path
 PACKAGE = Path("experiments/final_2026-11-07")
 METHODS = ("ef", "natural-ils", "lifted-ils", "lifted-two-phase", "full")
 CASES = [f"R{r}-N5-F{f}-C4" for r in (3, 12, 28) for f in (10, 20, 50)]
+R28_CASES = CASES[-3:] + [f"R28-N{n}-F50-C{c}" for n, c in ((5, 3), (5, 2), (10, 4), (20, 4), (40, 4))]
 
 
 def check(ok, run):
@@ -42,7 +45,13 @@ class Run:
         check(record["run_id"] == result["run_id"] == name, name)
         self.wall = result["actual_wall_seconds"]
         self.status = result["status"]
-        self.lines = (PACKAGE / record["log"]).read_text(encoding="utf-8-sig").splitlines()
+        self.version = record["source_commit"], record["executable_sha256"]
+        review = record["raw_review"]
+        check(self.wall == review["actual_wall_seconds"] and self.status == review["status"], name)
+        check(record["log"] == f"logs/{name}.log", name)
+        raw = (PACKAGE / record["log"]).read_bytes()
+        check(sha256(raw).hexdigest() == record["raw_log_sha256"] == result["raw_log_sha256"], name)
+        self.lines = raw.decode("utf-8-sig").splitlines()
         solver = self.one("Solver options:")
         check([float(solver[k]) for k in ("mip_gap", "global_gap", "time_limit", "threads")]
               == [1e-4, .01, 7200, 12], name)
@@ -66,6 +75,10 @@ class Run:
             check(end["algorithm"] == method.removesuffix("_noVI") and end["status"] == self.status, name)
             self.lb, self.ub, self.gap = (float(end[k]) for k in ("LB", "UB", "gap_percent"))
             self.elapsed = float(end["reported_seconds"])
+        # The R28 no-VI controller stored its terminal fields directly.
+        summary = result["summary"] if "summary" in result else result
+        bounds = [float(summary[k] or "inf") for k in ("lb", "ub", "gap_percent")]
+        check(bounds == [self.lb, self.ub, self.gap], name)
         if math.isfinite(self.ub):
             check(abs((1 - self.lb / self.ub) * 100 - self.gap) < 1e-5, name)
 
@@ -86,14 +99,25 @@ class Run:
 
 
 def read_runs():
-    records = load("results.json")["records"]
-    runs = {key: Run(key) for key in sorted({r["run_id"] for r in records})}
-    check(len(records) == 65 and len(runs) == 57, "run count")
-    for r in records:
-        a = runs[r["run_id"]]
-        bounds = [float(r[k]) if r[k] is not None else math.inf for k in ("lb", "ub", "gap_percent")]
-        check(bounds == [a.lb, a.ub, a.gap] and r["actual_wall_seconds"] == a.wall
-              and r["status"] == a.status, a.name)
+    # Table 2 and the appendix share two VI runs and six Phase 2 runs.
+    slots = [f"{case}_{method}" for case in CASES for method in METHODS]
+    slots += [f"R{r}-N5-F50-C4_lifted-ils{suffix}" for r in (12, 28) for suffix in ("", "_noVI")]
+    slots += [f"{case}_{method}" for case in R28_CASES for method in ("lifted-two-phase", "full")]
+    names = set(slots)
+    manifest = load("manifest.json")
+    check(len(slots) == manifest["record_slots"] == 65 and len(names) == manifest["logs"] == 57,
+          "paper coverage")
+    for folder, pattern in (("records", "*.json"), ("logs", "*.log")):
+        check({p.stem for p in (PACKAGE / folder).glob(pattern)} == names, folder)
+    runs = {name: Run(name) for name in sorted(names)}
+    counts = Counter(a.version for a in runs.values())
+    versions = manifest["source_versions"]
+    check(counts == {(v["source_commit"], v["executable_sha256"]): v["used_unique_runs"]
+                     for v in versions}, "source and executable provenance")
+    for v in versions:
+        for key in ("source_archive", "executable"):
+            path = PACKAGE / v[key]
+            check(sha256(path.read_bytes()).hexdigest() == v[key + "_sha256"], path)
     return runs
 
 
@@ -135,7 +159,7 @@ def report(runs):
               *phase_one(lifted.iterations("Lifted ILS"), ref))
 
     print("Phase 2 | first verified UB, wall time/status (TPILS then R-TPILS) | repair (s), share (%)")
-    for case in CASES[-3:] + [f"R28-N{n}-F50-C{c}" for n, c in ((5, 3), (5, 2), (10, 4), (20, 4), (40, 4))]:
+    for case in R28_CASES:
         output = [case]
         tp, full = runs[case + "_lifted-two-phase"], runs[case + "_full"]
         check(tp.one("Phase 1 completed:")["LB"] == full.one("Phase 1 completed:")["LB"], case)

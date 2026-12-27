@@ -101,8 +101,6 @@ for row in extra_rows:
     factor = Decimal(row["factor"])
     level = int(factor * 100)
     kind = row["family"]
-    if factor == 0 and kind in ("battery", "dwc"):
-        continue
     name = f"{kind}_{level:03}"
     dwc_plan = (batch / "runs" / (name + "_full") / "final.plan").read_text(encoding="utf-8")
     no_dwc_plan = (no_dwc_base if kind == "dwc" else
@@ -115,6 +113,10 @@ for row in extra_rows:
 
 baseline = series["battery"][Decimal(1)]
 assert all(points[Decimal(1)] == baseline for points in series.values())
+for kind, points in series.items():
+    start = 0 if kind == "tariff" else 1
+    if set(points) != {Decimal(i) / 4 for i in range(start, 9)}:
+        raise ValueError(f"Unexpected parameter levels for {kind}")
 print("Paired levels:", {key: len(values) for key, values in series.items()})
 print("New levels:", new_points)
 print("Baseline battery savings and net added DWC installation and electricity costs:", *baseline)

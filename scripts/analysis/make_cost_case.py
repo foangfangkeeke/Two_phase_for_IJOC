@@ -38,6 +38,7 @@ def main() -> None:
     factor = Decimal(sys.argv[2])
     if kind not in ("dwc", "battery") or factor <= 0 or factor == 1:
         raise ValueError("Use dwc/battery and a positive factor other than 1")
+    factor = factor.normalize()
     source = ROOT / "data/R28_N5_data"
     case = json.loads((ROOT / "experiments/final_2026-11-07/cases.json").read_text(
         encoding="utf-8"))["cases"]["R28-N5-F50-C4"]
@@ -59,6 +60,10 @@ def main() -> None:
     else:
         change_row(lines, "# priceOfPowerDay", (2,), factor)
     global_cfg.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
+    archived = ROOT / "experiments/section53_2026-11-09/inputs" / destination.name
+    if (token in {"0p5", "0p75", "1p25", "1p5"}
+            and global_cfg.read_bytes() != (archived / "globalCfg.txt").read_bytes()):
+        raise ValueError(f"Different price configuration: {data_name}")
     files = sorted(path for path in source.rglob("*") if path.is_file())
     changed = [str(path.relative_to(source)) for path in files
                if digest(path) != digest(destination / path.relative_to(source))]

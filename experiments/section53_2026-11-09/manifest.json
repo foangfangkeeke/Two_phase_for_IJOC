@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "created_utc": "2026-11-09T11:44:23.248910+00:00",
   "base_case_manifest": "experiments/final_2026-11-07/cases.json",
   "full_executable": {
@@ -15,48 +15,6 @@
   },
   "records": [
     {
-      "id": "C3_DWC",
-      "data_name": "R28_N5",
-      "capacity": 3,
-      "wireless": 1,
-      "plan": "experiments/section53_2026-11-09/plans/C3_DWC.plan",
-      "plan_sha256": "a6ff908e57b5f7b1161dd7c9020b675dda40ccad944257ab00383a72502fa3b2",
-      "optimization_log": "experiments/final_2026-11-07/logs/R28-N5-F50-C3_full.log",
-      "optimization_log_sha256": "2d3d1e5b89b389c189f0dbbf6259c244022acb92fc99dc806d49873bcdc3f07f",
-      "optimization_algorithm": "full",
-      "optimization_status": "OPTIMAL",
-      "lb": 17716.315484,
-      "ub": 17886.326205,
-      "gap_percent": 0.950507,
-      "reported_seconds": 3046.242265,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C3_DWC.log",
-      "audit_log_sha256": "88349a9563c12fe0ed642b410183e840405a1d42293eb3db03de54b5dfd4ba05",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.006935,
-      "selected_dwc_links": 31
-    },
-    {
-      "id": "C3_noDWC_EF",
-      "data_name": "R28_N5",
-      "capacity": 3,
-      "wireless": 0,
-      "plan": "experiments/section53_2026-11-09/plans/C3_noDWC_EF.plan",
-      "plan_sha256": "1c116426357b3db0af20f26f4999ea45a024c6801541c81093dc075a506c4be8",
-      "optimization_log": "experiments/section53_2026-11-09/logs/optimization/C3_noDWC_EF.log",
-      "optimization_log_sha256": "ef50ebf95c0ec19f21a25176a347123e99b7b8f8c44e1ff9820ff2b16b135afb",
-      "optimization_algorithm": "ef",
-      "optimization_status": "OPTIMAL",
-      "lb": 18435.76307,
-      "ub": 18558.249517,
-      "gap_percent": 0.660011,
-      "reported_seconds": 118.280576,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C3_noDWC_EF.log",
-      "audit_log_sha256": "fae859da70771b706db8998c772674960853c0a2e8dc44bed809bc995a063dbf",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.0,
-      "selected_dwc_links": 0
-    },
-    {
       "id": "C4_battery0p5_DWC",
       "data_name": "R28_N5_battery0p5",
       "capacity": 4,
@@ -71,10 +29,6 @@
       "ub": 14449.937509,
       "gap_percent": 0.815449,
       "reported_seconds": 370.248874,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery0p5_DWC.log",
-      "audit_log_sha256": "f43e98e8730bf0a078eaba7eb16492d6d2ced43bf85c23c6ee4a73a8c9c2fb76",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": 0.146284,
       "selected_dwc_links": 5
     },
     {
@@ -92,10 +46,6 @@
       "ub": 14487.876859,
       "gap_percent": 0.760372,
       "reported_seconds": 98.49248,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery0p5_noDWC_EF.log",
-      "audit_log_sha256": "839be0fcf7fb62a1e0fcfc108e674ee5c0c64fdc0b00e476fb664159cf916d5d",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -1.88764,
       "selected_dwc_links": 0
     },
     {
@@ -113,10 +63,6 @@
       "ub": 16069.933045,
       "gap_percent": 0.686582,
       "reported_seconds": 1530.391218,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery0p75_DWC.log",
-      "audit_log_sha256": "750139afddf8b666802da23987099940a0e6d16903b1ab3b2aa863681754d36e",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.00927,
       "selected_dwc_links": 17
     },
     {
@@ -134,10 +80,6 @@
       "ub": 16316.114587,
       "gap_percent": 0.533985,
       "reported_seconds": 232.025376,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery0p75_noDWC_EF.log",
-      "audit_log_sha256": "bd6ac22e643ebf8f0ba1ae6e4f436d283a41290cd3e11468ecc233982b84aea1",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.0,
       "selected_dwc_links": 0
     },
     {
@@ -155,10 +97,6 @@
       "ub": 18893.253538,
       "gap_percent": 0.270924,
       "reported_seconds": 191.239046,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery1p25_DWC.log",
-      "audit_log_sha256": "c53375d9f20ece34d41d573b71db57f6640aa49ac503ef978460af9118c3b594",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.043594,
       "selected_dwc_links": 34
     },
     {
@@ -176,10 +114,6 @@
       "ub": 20015.097425,
       "gap_percent": 0.429125,
       "reported_seconds": 170.014832,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery1p25_noDWC_EF.log",
-      "audit_log_sha256": "29cd31921c9a2b3f0413ab141790a1f4f48bcedd42064819f808823d6d33c08e",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.0,
       "selected_dwc_links": 0
     },
     {
@@ -197,10 +131,6 @@
       "ub": 20282.151977,
       "gap_percent": 0.252282,
       "reported_seconds": 168.985435,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery1p5_DWC.log",
-      "audit_log_sha256": "2384c63960e9b30440b61a58ab7fecc03c438b3b413e5adc8e546658c7030a3a",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.02792,
       "selected_dwc_links": 39
     },
     {
@@ -218,10 +148,6 @@
       "ub": 21882.599619,
       "gap_percent": 0.499302,
       "reported_seconds": 1080.306425,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_battery1p5_noDWC_EF.log",
-      "audit_log_sha256": "db84fbfb30428d030ec46b9c09a1026c7746869468f6765e977c9f82f06cfa16",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": 0.0,
       "selected_dwc_links": 0
     },
     {
@@ -260,10 +186,6 @@
       "ub": 17217.201977,
       "gap_percent": 0.297193,
       "reported_seconds": 178.772617,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_DWCcost0p5.log",
-      "audit_log_sha256": "cd45761d6aa3cabff19a0ab6382137ae50e940c540d7741a4db743b50635e88e",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.02792,
       "selected_dwc_links": 39
     },
     {
@@ -281,10 +203,6 @@
       "ub": 17359.588538,
       "gap_percent": 0.294859,
       "reported_seconds": 188.831545,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_DWCcost0p75.log",
-      "audit_log_sha256": "5cc26ac499af04294121501f02edeaa378fdab5f164815ac4cfab7ecae73b530",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.043594,
       "selected_dwc_links": 34
     },
     {
@@ -302,10 +220,6 @@
       "ub": 17660.720184,
       "gap_percent": 0.824107,
       "reported_seconds": 581.310753,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_DWCcost1p25.log",
-      "audit_log_sha256": "0e9564dc3ecc5fb1e9783e0a57cdf99a726fcb047e39e2742cbd5a9842751eaf",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.017633,
       "selected_dwc_links": 25
     },
     {
@@ -323,10 +237,6 @@
       "ub": 17712.037007,
       "gap_percent": 0.614454,
       "reported_seconds": 442.636288,
-      "audit_log": "experiments/section53_2026-11-09/logs/plan_audit/C4_DWCcost1p5.log",
-      "audit_log_sha256": "b18c78800d2ae1934ddab06ed70da1a3d8c42d2ecb2058f86af64843b9356931",
-      "audit_status": "COMPLETE_OPTIMAL_RECOURSE",
-      "audit_cost_difference": -0.057099,
       "selected_dwc_links": 25
     },
     {
@@ -350,20 +260,5 @@
       "audit_cost_difference": -0.0,
       "selected_dwc_links": 0
     }
-  ],
-  "ef_run_directories": [
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_C3_2026-11-09_08-01-32_UTC",
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_C4_2026-11-09_07-56-34_UTC",
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_R28_N5_battery0p5_C4_2026-11-09_11-05-53_UTC",
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_R28_N5_battery0p75_C4_2026-11-09_09-27-42_UTC",
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_R28_N5_battery1p25_C4_2026-11-09_09-38-06_UTC",
-    "experiments/section53_2026-11-09/ef_runs/no_dwc_ef_R28_N5_battery1p5_C4_2026-11-09_11-22-09_UTC"
-  ],
-  "launch_pointers": [
-    "experiments/section53_2026-11-09/launch_pointers/C4_battery0p5_DWC_launch.log",
-    "experiments/section53_2026-11-09/launch_pointers/C4_battery1p25_DWC_launch.log",
-    "experiments/section53_2026-11-09/launch_pointers/C4_battery1p5_DWC_launch.log",
-    "experiments/section53_2026-11-09/launch_pointers/C4_DWCcost0p5_launch.log",
-    "experiments/section53_2026-11-09/launch_pointers/C4_DWCcost1p5_launch.log"
   ]
 }

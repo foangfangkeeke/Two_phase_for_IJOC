@@ -30,9 +30,6 @@ python manuscript/reproduce_submission_figures.py
 
 Jurong East 的平均占用图使用五个场景中每半小时的占桩分钟数。15 分钟示例采用两种方案各自的分钟记录。两个 JSON 快照、原始时刻表和固定方案汇总足以复画图中数据。固定方案日志只记录能量与机会汇总，不包含所有车辆的全天逐分钟调度。分别重求运营方案时，等价的充电时序可能不同。
 
-原第 5 章数据出图和算法、计划审计入口仍可用于历史核查，见
-[历史第 5 章复现说明](REPRODUCE_FIGURES.md)。
-
 ## 求解程序与补跑
 
 当前源码和构建配置位于 [src](../src/) 和 [CMakeLists.txt](../CMakeLists.txt)。
@@ -41,5 +38,6 @@ Jurong East 的平均占用图使用五个场景中每半小时的占桩分钟�
 精确复现历史实验应使用各归档指定的 exe 和对应源码快照，版本索引见仓库
 [README](../README.md)。
 
+价格配置生成和日夜电价差复核见[规划归档](../experiments/section53_2026-11-09/)及[电价归档](../experiments/tariff_spread_2026-11-10/)。
 敏感性新增点的归档校验、串行补跑和中断恢复命令见
 [敏感性补跑归档](../experiments/sensitivity_extension_2026-11-26/README.md)。

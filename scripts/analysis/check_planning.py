@@ -86,6 +86,21 @@ def jurong(off, on, cfg):
     check(available[0] < required <= available[1], "Route 49 plug availability")
     print(f"Route 49 base at {cap} kWh/bus needs {required:.3f} grid kWh, available {available}")
     example = snapshot["example"]
+    # The two dispatches cover the same Route 333 duty. Energy here is battery-side.
+    folder = DATA / example["folder"]
+    duty = rows(folder / "scenarioMiscCfg.txt")
+    bus = example["buses"][0]
+    stations = rows(folder / "tripStations.txt", int)
+    km = {(int(i), int(j)): float(d) for i, j, d in rows(DATA / "linkDistance.txt")}
+    distance = float(duty[0][bus]) + float(duty[1][bus]) + sum(
+        km[edge] for t in duty[5 + bus] for edge in pairwise(stations[int(t)]))
+    before, after = example["energy"]
+    check(all(isclose(sum(x), distance * cfg[2][0], abs_tol=1e-4) for x in (before, after))
+          and before[1] == 0 < after[1] and before[0] > after[0], "Route 333 charging shift")
+    scenario = next(i for i, row in enumerate(rows(DATA / "scenarioCfg.txt")[1:]) if row[0] == folder.name)
+    for route_id, battery in zip(("333", "49"), example["battery_kwh"], strict=True):
+        check(any(r["scenario"] == scenario and r["route"] == route_id and r["battery_kwh"] == battery
+                  for r in on["route"]), f"Battery size of Route {route_id}")
     first, last = example["timeline"]
     start, end = example["swap"]
     old, new = [list(zip(*stack, strict=True)) for stack in example["stacks"]]

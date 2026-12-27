@@ -17,12 +17,22 @@ python -B manuscript/reproduce_submission_figures.py
 | 内容 | 原始记录与口径 |
 |---|---|
 | Table 1、EC.3 | [输入核验](scripts/analysis/check_inputs.py)检查五种方法的设置、50 份时刻表中的车辆任务、五站点访问量和停站时间。 |
-| Table 2、算法附录 | [57 次运行](experiments/final_2026-11-07/log_index.json)覆盖 65 个结果位置。表中总时间取控制器的 `actual_wall_seconds`，迭代与阶段时间取求解日志。归档中 `N` 对应论文的场景数 `S`，`lifted-two-phase` 和 `full` 分别对应 TPILS 和 R-TPILS。 |
+| Table 2、算法附录 | [57 次运行](experiments/final_2026-11-07/README.md)覆盖 65 个结果位置。表中总时间取控制器的 `actual_wall_seconds`，迭代与阶段时间取求解日志。归档中 `N` 对应论文的场景数 `S`，`lifted-two-phase` 和 `full` 分别对应 TPILS 和 R-TPILS。 |
 | Table 3、EC.6 | [27 次独立运行](experiments/evsp_2026-12-25/runs.zip)中，19 次返回方案，8 次借用其他运行的可行上界并标星。EVSP 目录中的 `full` 表示 Integrated。上下界按原精度计算后显示。 |
 | Table 4 | 无 DWC 的 [EF 上界](experiments/section53_2026-11-09/logs/optimization/C4_noDWC_EF.log)及[相同成本的分项](experiments/section53_2026-11-09/logs/plan_audit/C4_noDWC_EF.log)对应 18,230.86。安装 DWC 后使用与 Table 2 相同的 [R-TPILS 原始解](experiments/final_2026-11-07/logs/R28-N5-F50-C4_full.log)及末条 `Incumbent cost distribution`，对应 17,478.57。 |
-| 固定方案与敏感性 | [规划存档](experiments/section53_2026-11-09/manifest.json)另含固定方案后重算运营的日志。其 17,478.38 用于复核运营和收紧可行上界，与 Table 4 分开列出。敏感性图复用基准日志并按相同参数配对。电池单价为 25% 时，未安装设施的较优方案同时适用于两种模型。 |
+| 固定方案与敏感性 | [规划存档](experiments/section53_2026-11-09/manifest.json)另含固定方案后重算运营的日志。固定 DWC 方案后的运营复核成本为 17,478.38。Table 4 仍使用原求解日志中的 17,478.57。敏感性图复用基准日志并按相同参数配对。电池单价为 25% 时，未安装设施的较优方案同时适用于两种模型。 |
 
-所有正式求解日志保存在 `experiments/`，同一运行只存一份。算法 57 份、规划与固定方案复核 30 份、分时电价 12 份、敏感性补跑 20 份、EVSP 27 份，共 146 份。启动路径和空的标准错误输出不计入求解日志。复核脚本检查哈希、日志重复、求解状态、解的可行性及各表数据来源。限时求解的终止界、用时和并列可行解在重跑时可能不同。
+归档共 124 份独立求解日志。重复使用同一次运行时，各处均引用原始文件。
+
+| 用途 | 日志数 | 对应内容 |
+|---|---:|---|
+| [算法比较](experiments/final_2026-11-07/) | 57 | 主表 45 个位置、有效不等式比较 4 个位置、第二阶段比较 16 个位置，合计复用 8 次 |
+| [固定排班及重排](experiments/evsp_2026-12-25/) | 27 | 九组单场景实例，每组三个模型 |
+| [规划与成本变化](experiments/section53_2026-11-09/) | 15 | 13 次优化及两组基准方案复核，安装 DWC 的基准优化复用主表日志 |
+| [日夜电价差](experiments/tariff_spread_2026-11-10/) | 8 | 四组电价的两种方案，基准电价复用原记录 |
+| [敏感性补充点](experiments/sensitivity_extension_2026-11-26/) | 17 | 图中另十组价格，建设成本变化时共用无 DWC 基准 |
+
+核验程序从原始日志重建 39 个选址和电池方案，核对输入、结果表和日志的唯一性。重跑限时优化时，终止界、用时和并列可行解可能发生变化。
 
 ## 论文实验图复现
 
@@ -59,32 +69,13 @@ out/evsp_zero.exe 3 10 full outputs/R3-F10
 
 `ea` 固定排班，`fixed` 固定 EA 布局，`full` 联合优化。后两者都使用 EA 成本上限，不传入初始解。三者均使用 COPT 8.0.7、12 线程、7200 秒时限，绝对和相对目标间隙均为 0。限时算例再次求解时上下界可能变化。
 
-## 主算法与消融实验归档
-
-[全量结果表](experiments/final_2026-11-07/results.md) | [两行表头 HTML](experiments/final_2026-11-07/results.html) | [逐项日志索引](experiments/final_2026-11-07/analysis/log_index.md)
-
-| 组别 | 结果位置 |
-|---|---:|
-| 主表 | 45 |
-| Lifted VI 开／关（R12、R28） | 4 |
-| R28 Full / L2P | 16 |
-| 合计 | 65 |
-
-共 57 份独立原始日志、14 个用例，当前选定范围无待跑项。
-
-- [结果数值](experiments/final_2026-11-07/results.json)、[输入对应](experiments/final_2026-11-07/cases.json)、[缺失信息](experiments/final_2026-11-07/MISSING.md)。
-- [版本对应](experiments/final_2026-11-07/versions.json)：33 份日志对应 7d932b9 / 98f7719a，24 份对应 c29cdc5 / a14be609；源码快照和 exe 已保存。
-- [原始日志复核](experiments/final_2026-11-07/analysis/raw_review.json)、[全部文件校验值](experiments/final_2026-11-07/manifest.json)。
-
 ## 代码和用例
 
-除新增的 `src/evsp/` 外，主算法的 `src/` 与提交 `83d3156`、[Section 5.3 源码快照](experiments/section53_2026-11-09/versions/ef_audit/source_snapshot.zip) 一致。该版本的 [EF／固定方案审计 exe](experiments/section53_2026-11-09/versions/ef_audit/wireless.exe) 用于 Section 5.3 的 EF 和审计记录，以及电价实验的 EF 和审计记录。
+[算法归档清单](experiments/final_2026-11-07/manifest.json)的 `source_versions` 给出版本、源码包及可执行文件的对应关系。33 次运行使用 `7d932b9`，24 次使用 `c29cdc5`。每份控制器记录都保留了原始参数和运行时间。复现时使用清单中的仓库相对路径。
 
-主表、VI 和 R28 Full／L2P 的日志按 [版本索引](experiments/final_2026-11-07/versions.json) 分别对应 `7d932b9` 或 `c29cdc5` 的归档源码与 exe。Section 5.3 和电价实验的 Full 记录使用 [c29cdc5 exe](experiments/final_2026-11-07/versions/c29cdc5/wireless.exe)。复现具体结果时，以各包的清单、日志和归档版本为准。
+规划和敏感性实验使用 [c29cdc5 的 Full 程序](experiments/final_2026-11-07/versions/c29cdc5/wireless.exe) 及 [EF 和固定方案复核程序](experiments/section53_2026-11-09/versions/ef_audit/wireless.exe)。两组基准方案的重算方法见[固定方案说明](docs/section53_evidence_plan.md)。
 
-逐项记录中的 `original_launch` 路径保留原运行机器的位置；复现时使用版本索引所指的归档 exe。旧冻结包已从当前发布树移出，其版本证据仍保存在上述归档和 Git 历史中。
-
-正式数据按 R/N 命名，scenarioCfg.txt 确定场景组合和顺序，F/C 为运行参数。运行需要 COPT 8.0.7 和有效许可证；构建使用 AGENTS.md 记录的直接 Ninja 命令。
+`data/` 中的六组正式输入按线路数和场景数命名。`scenarioCfg.txt` 确定场景及顺序，候选路段数和充电桩数由运行参数指定。敏感性算例只归档变更的价格配置，复现时从 `R28_N5` 生成完整输入。当前源码的默认数据检查使用 `R3_N5`。重新求解需要 COPT 8.0.7 和有效许可证，构建命令见 [AGENTS.md](AGENTS.md)。
 
 ## 拉取
 

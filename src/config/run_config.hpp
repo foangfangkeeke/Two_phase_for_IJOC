@@ -6,7 +6,7 @@
 struct RunConfig {
     std::string problem = "wireless_reform";
     std::string algorithm = "data-check";
-    std::string dataName = "tower_small";
+    std::string dataName = "R3_N5";
     int scenarioCount = 5;
     int scenarioStart = 0;
     int chargerCapacity = 5;
